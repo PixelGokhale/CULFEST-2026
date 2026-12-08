@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin</title>
+<script src="config.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f8f0e1; --paper:#fffaf1; --maroon:#7a1c1f; --maroon-d:#4a1115; --gold:#c9a15a; --gold2:#ecd49a;
+          --text:#3a1012; --muted:#7d5a46; --line:color-mix(in srgb, var(--gold) 50%, transparent);
+          --goldgrad: linear-gradient(135deg, #f0d99a, var(--gold) 55%, #a97744); }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Poppins, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1000px; margin: auto; padding: 16px; }
+  input, select { padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); color: var(--text); font: 15px Poppins, sans-serif; }
+  input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,161,90,.3); }
+  button { border:0; border-radius: 10px; padding: 12px 16px; font: 700 15px Poppins, sans-serif; cursor: pointer; background: var(--maroon); color: var(--gold2); }
+  button:hover { background: var(--maroon-d); }
+  button.small { padding: 7px 11px; font-size: 13px; }
+  button.ghost { background: transparent; border: 1.5px solid var(--maroon); color: var(--maroon); }
+  button.ghost:hover { background: var(--maroon); color: var(--gold2); }
+  .err { color: #b42318; min-height: 20px; margin-top: 10px; }
+
+  /* login (maroon card like the registration box) */
+  #login { max-width: 400px; margin: 10vh auto 0; background: linear-gradient(160deg, var(--maroon), var(--maroon-d)); color: #fbeedd;
+           padding: 28px; border-radius: 20px; border: 2px solid var(--gold); box-shadow: 0 20px 50px rgba(74,17,21,.28); }
+  #login h1 { margin: 0 0 6px; font: 800 24px Cinzel, serif; color: var(--gold2); text-align: center; }
+  #login p { color: #e8d6bd; margin: 0 0 18px; text-align: center; }
+  #login label { display: block; font-size: 13px; font-weight: 600; color: var(--gold2); margin: 4px 0 6px; }
+  #login input, #login select, #login button { width: 100%; margin-bottom: 12px; border-color: transparent; }
+  #login button { background: var(--goldgrad); color: var(--maroon-d); }
+  #login .err { color: #ffd2cc; }
+
+  /* app */
+  #app { display: none; }
+  header { display:flex; align-items:center; justify-content:space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+           padding-bottom: 12px; border-bottom: 1.5px solid var(--line); }
+  header h1 { font: 800 20px Cinzel, serif; margin: 0; color: var(--maroon); display: flex; align-items: center; gap: 10px; }
+  header h1 img { height: 40px; }
+  header small { color: var(--muted); display:block; font: 500 13px Poppins, sans-serif; }
+  .tabs { display:flex; background: var(--maroon); border-radius: 12px; padding: 4px; }
+  .tabs button { background: transparent; color: var(--gold2); padding: 9px 16px; }
+  .tabs button.active { background: var(--goldgrad); color: var(--maroon-d); }
+
+  .stats { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--paper); border:1.5px solid var(--line); border-radius: 14px; padding: 12px; text-align:center; }
+  .stat b { display:block; font: 800 28px Cinzel, serif; color: var(--maroon); }
+  .stat span { color: var(--muted); font-size: 12px; }
+
+  /* scan */
+  .scanbox { max-width: 480px; margin: auto; }
+  #reader { border-radius: 16px; overflow: hidden; background: #000; min-height: 200px; border: 2px solid var(--gold); }
+  .manual { display:flex; gap: 8px; margin-top: 12px; }
+  .manual input { flex: 1; min-width: 0; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 10px; line-height: 1.6; }
+
+  /* dashboard */
+  .card { background: var(--paper); border:1.5px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 12px; font: 800 17px Cinzel, serif; color: var(--maroon); }
+  .cathead { font: 800 14px Cinzel, serif; color: var(--maroon); margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .cathead:first-child { margin-top: 0; }
+  .evrow { display:grid; grid-template-columns: 1fr 110px; gap: 10px; align-items:center; margin-bottom: 9px; font-size: 14px; }
+  .bar { height: 8px; background: #efe3cc; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .bar i { display:block; height: 100%; background: linear-gradient(90deg, var(--maroon), var(--gold)); }
+  .evrow .num { text-align:right; color: var(--muted); }
+  .filters { display:flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters input { flex: 1; min-width: 180px; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td.by { white-space: normal; min-width: 180px; font-size: 12px; color: var(--muted); }
+  th { color: var(--maroon); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+  .pill { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill.in { background: #e3f4e7; color: #1d6b34; }
+  .pill.out { background: #f1e6d3; color: var(--muted); }
+  .tools { display:flex; gap: 8px; flex-wrap: wrap; }
+  .tools a { text-decoration: none; }
+
+  /* scan result overlay (colours kept bright on purpose so volunteers can't miss them) */
+  #overlay { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+             text-align: center; padding: 24px; color: #fff; z-index: 20; }
+  #overlay.checking { background: var(--maroon-d); }
+  #overlay.admitted { background: #16a34a; }
+  #overlay.not_registered { background: #d97706; }
+  #overlay.invalid, #overlay.error, #overlay.limit { background: #dc2626; }
+  #ov-big { font-size: 42px; font-weight: 900; }
+  #ov-name { font-size: 30px; font-weight: 700; margin-top: 18px; }
+  #ov-info { font-size: 18px; margin-top: 10px; line-height: 1.6; }
+  #ov-tap { position: absolute; bottom: 30px; opacity: .85; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <img id="loginLogo" alt="" hidden style="max-height:80px;max-width:200px;display:block;margin:0 auto 14px">
+  <h1><span class="fest-name"></span> Admin</h1>
+  <p>Scan entry passes and see live registrations.</p>
+  <label for="pin">Admin PIN</label>
+  <input id="pin" type="password" inputmode="numeric" placeholder="••••••">
+  <label for="gate">Your name</label>
+  <input id="gate" placeholder="e.g. Rohan" autocomplete="name">
+  <label for="evFilter">Scan passes for</label>
+  <select id="evFilter"><option value="">Choose a category…</option></select>
+  <button id="loginBtn">Log in</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="app" class="wrap">
+  <header>
+    <h1><img id="hdrLogo" alt="" hidden><span><span class="fest-name"></span> Admin <small id="who"></small></span></h1>
+    <div class="tabs">
+      <button id="t-scan" class="active" onclick="showTab('scan')">📷 Scan</button>
+      <button id="t-dash" onclick="showTab('dash')">📊 Dashboard</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="sReg">0</b><span id="lReg">Registered</span></div>
+    <div class="stat"><b id="sIn">0</b><span>Done</span></div>
+    <div class="stat"><b id="sLeft">0</b><span>Left</span></div>
+  </div>
+
+  <!-- SCAN TAB -->
+  <div id="scanTab" class="scanbox">
+    <div id="reader"></div>
+    <div class="err" id="camErr"></div>
+    <form class="manual" id="manualForm">
+      <input id="manual" placeholder="Pass ID (e.g. CF-1042) or email">
+      <button>Check in</button>
+    </form>
+    <div class="hint">
+      🟢 <b>Green</b>: let them in (shows entry 1, 2 or 3 of 3). &nbsp; 🟠 <b>Orange</b>: not registered for this category.
+      &nbsp; 🔴 <b>Red</b>: entry limit reached, or fake pass.<br>
+      If a phone has no QR, type their pass ID or email above, or search them in the Dashboard tab.
+    </div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div id="dashTab" style="display:none">
+    <div class="card">
+      <h3>Registrations by event</h3>
+      <div id="byEvent"></div>
+    </div>
+    <div class="card">
+      <div class="filters">
+        <input id="q" placeholder="Search name, phone, email, department or pass ID">
+        <select id="fEvent"><option value="">All events</option></select>
+        <select id="fCat"><option value="">All categories</option></select>
+        <select id="fStatus"><option value="">All</option><option value="in">Done</option><option value="out">Left</option></select>
+      </div>
+      <div class="tools" style="margin-bottom:12px">
+        <button class="small ghost" onclick="loadList()">↻ Refresh</button>
+        <button class="small ghost" onclick="exportCsv()">⬇ Export CSV</button>
+        <a id="sheetLink" target="_blank"><button class="small ghost">Open Google Sheet</button></a>
+        <span id="mailLeft" class="hint" style="margin:0;align-self:center"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Sr</th><th>Name</th><th>Contact</th><th>Event</th><th>Entries</th><th>Checked in by</th><th>Pass email</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="hint" id="rowNote"></div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div id="ov-big"></div>
+  <div id="ov-name"></div>
+  <div id="ov-info"></div>
+  <div id="ov-tap">Tap anywhere to continue</div>
+</div>
+
+<script>
+const F = window.FEST;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.title = F.NAME + ' – Admin';
+document.querySelectorAll('.fest-name').forEach(el => el.textContent = F.NAME);
+const AC = F.COLORS || {}, rs = document.documentElement.style;
+if (AC.background) rs.setProperty('--bg', AC.background);
+if (AC.maroon) rs.setProperty('--maroon', AC.maroon);
+if (AC.gold) rs.setProperty('--gold', AC.gold);
+const CATS = F.CATEGORIES && F.CATEGORIES.length ? F.CATEGORIES : [...new Set(F.EVENTS.map(e => e.category))];
+if (F.LOGO) { [$('loginLogo'), $('hdrLogo')].forEach(l => { l.onload = () => l.hidden = false; l.src = F.LOGO; }); }
+CATS.forEach(c => { $('evFilter').add(new Option(c, c)); $('fCat').add(new Option(c, c)); });
+F.EVENTS.forEach(e => $('fEvent').add(new Option(e.category.toUpperCase() + ' - ' + e.name, e.name)));
+
+let MAIL_ON = false, MAX = 3, PIN = '', GATE = '', CAT = '', rows = [], scanner = null, scanning = false, busy = false, autoTimer = null;
+
+async function api(data) {
+  let res;
+  try { res = await fetch(F.API_URL, { method: 'POST', body: JSON.stringify(data) }); }
+  catch (_) { throw new Error('No internet connection, or the API URL in config.js is wrong.'); }
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Something went wrong.');
+  return json;
+}
+
+/* ---------- login ---------- */
+$('loginBtn').onclick = async () => {
+  PIN = $('pin').value.trim();
+  GATE = $('gate').value.trim();
+  CAT = $('evFilter').value;
+  if (!GATE) { $('loginErr').textContent = 'Please enter your name.'; return; }
+  if (!CAT) { $('loginErr').textContent = 'Please choose the category you are scanning for.'; return; }
+  $('loginErr').textContent = 'Checking…';
+  try {
+    const res = await api({ action: 'list', pin: PIN });
+    try { sessionStorage.setItem('festAdmin', JSON.stringify({ PIN, GATE, CAT })); } catch (_) {}
+    $('login').style.display = 'none';
+    $('app').style.display = 'block';
+    $('who').innerHTML = esc(GATE) + ' · scanning <b>' + esc(CAT) + '</b> · <a href="#" onclick="logout();return false" style="color:inherit">change</a>';
+    $('lReg').textContent = CAT + ' registered';
+    applyList(res);
+    showTab('scan');
+    setInterval(() => { if (!busy) loadList(); }, 30000);
+  } catch (e) {
+    $('loginErr').textContent = e.message;
+  }
+};
+function logout() { try { sessionStorage.removeItem('festAdmin'); } catch (_) {} location.reload(); }
+
+/* ---------- tabs ---------- */
+function showTab(t) {
+  $('scanTab').style.display = t === 'scan' ? 'block' : 'none';
+  $('dashTab').style.display = t === 'dash' ? 'block' : 'none';
+  $('t-scan').classList.toggle('active', t === 'scan');
+  $('t-dash').classList.toggle('active', t === 'dash');
+  if (t === 'scan') startCamera(); else { stopCamera(); loadList(); }
+}
+function startCamera() {
+  if (scanning) return;
+  scanner = scanner || new Html5Qrcode('reader');
+  scanning = true;
+  $('camErr').textContent = '';
+  scanner.start({ facingMode: 'environment' },
+    { fps: 10, qrbox: (w, h) => { const z = Math.floor(Math.min(w, h) * 0.7); return { width: z, height: z }; } },
+    onScan, () => {}
+  ).catch(e => {
+    scanning = false;
+    $('camErr').textContent = 'Camera could not start (' + e + '). Allow camera access, and open this page over https.';
+  });
+}
+function stopCamera() { if (scanner && scanning) { scanner.stop().catch(() => {}); scanning = false; } }
+
+/* ---------- scanning ---------- */
+function onScan(text) {
+  if (busy) return;
+  busy = true;
+  try { scanner.pause(true); } catch (_) {}
+  check(text, CAT);
+}
+$('manualForm').onsubmit = e => {
+  e.preventDefault();
+  const v = $('manual').value.trim();
+  if (!v || busy) return;
+  $('manual').value = '';
+  busy = true;
+  try { scanner && scanner.pause(true); } catch (_) {}
+  check(v, CAT);
+};
+
+const ord = n => ['1st', '2nd', '3rd'][n - 1] || n + 'th';
+async function check(code, cat) {
+  show('checking', 'Checking…', '', '');
+  try {
+    const r = await api({ action: 'checkin', pin: PIN, code, gate: GATE, category: cat });
+    const p = r.person || {};
+    const who = esc([p.passId, p.department].filter(Boolean).join(' · '));
+    if (r.status === 'admitted') {
+      show('admitted', '✅ ALLOW ENTRY', p.name,
+        `<b>${esc(cat)}</b>: ${esc((p.events || []).join(', '))}<br>${who}<br><span style="font-size:24px;font-weight:800">${ord(r.count)} entry · ${r.count} of ${r.max}</span>`);
+      beep(880, [80]);
+      autoTimer = setTimeout(dismiss, 2500);
+    } else if (r.status === 'limit') {
+      show('limit', '⛔ LIMIT REACHED', p.name,
+        `Already entered <b>${esc(cat)}</b> ${r.count} of ${r.max} times.<br>${who}<br><small>${(p.history || []).map(esc).join('<br>')}</small>`);
+      beep(200, [400]);
+    } else if (r.status === 'not_registered') {
+      show('not_registered', '⚠️ NOT REGISTERED FOR ' + esc(cat).toUpperCase(), p.name,
+        `${who}<br>Registered for: <b>${esc((p.categories || []).join(', ') || 'nothing')}</b>`);
+      beep(330, [200, 100, 200]);
+    } else {
+      show('invalid', '❌ INVALID PASS', '', 'This QR is not in the registration list.');
+      beep(200, [400]);
+    }
+  } catch (e) {
+    show('error', '⚠️ ERROR', '', esc(e.message));
+    beep(200, [400]);
+  }
+}
+function show(cls, big, name, infoHtml) {
+  const o = $('overlay');
+  o.className = cls; o.style.display = 'flex';
+  $('ov-big').innerHTML = big;
+  $('ov-name').textContent = name || '';
+  $('ov-info').innerHTML = infoHtml || '';
+  $('ov-tap').style.display = cls === 'checking' ? 'none' : 'block';
+}
+function dismiss() {
+  if ($('overlay').className === 'checking') return;
+  clearTimeout(autoTimer);
+  $('overlay').style.display = 'none';
+  busy = false;
+  loadList();
+  if ($('dashTab').style.display !== 'block') { try { scanner && scanning && scanner.resume(); } catch (_) {} }
+}
+$('overlay').onclick = dismiss;
+
+let ac;
+function beep(freq, vib) {
+  try { navigator.vibrate && navigator.vibrate(vib); } catch (_) {}
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; g.gain.value = 0.25; o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + 0.25);
+  } catch (_) {}
+}
+
+/* ---------- data / dashboard ---------- */
+async function loadList() { try { applyList(await api({ action: 'list', pin: PIN })); } catch (_) {} }
+function applyList(res) {
+  rows = res.rows || []; MAIL_ON = !!res.emailPass; MAX = res.maxScans || 3;
+  if (typeof res.emailsLeftToday === 'number') $('mailLeft').textContent = '✉ ' + res.emailsLeftToday + ' emails left today';
+  if (res.sheetUrl) $('sheetLink').href = res.sheetUrl;
+  renderAll();
+}
+
+// Counts PEOPLE in the scanning category (one QR per person)
+function renderStats() {
+  const inCat = rows.filter(r => r.category === CAT);
+  const people = new Map();
+  inCat.forEach(r => people.set(r.email, r.scans));
+  const total = people.size, done = [...people.values()].filter(n => n > 0).length;
+  $('sReg').textContent = total; $('sIn').textContent = done; $('sLeft').textContent = total - done;
+}
+
+function renderAll() {
+  renderStats();
+  const known = new Set(F.EVENTS.map(e => e.name));
+  const groups = CATS.map(c => [c, F.EVENTS.filter(e => e.category === c).map(e => e.name)]);
+  const other = [...new Set(rows.map(r => r.event).filter(n => !known.has(n)))];
+  if (other.length) groups.push(['Other', other]);
+  $('byEvent').innerHTML = groups.map(([c, names]) => `<div class="cathead">${esc(c)}</div>` + names.map(ev => {
+    const s = rows.filter(r => r.event === ev), n = s.filter(r => r.scans > 0).length;
+    const pct = s.length ? Math.round(n / s.length * 100) : 0;
+    return `<div class="evrow"><div>${esc(ev)}<div class="bar"><i style="width:${pct}%"></i></div></div>
+            <div class="num">${n} / ${s.length} done</div></div>`;
+  }).join('')).join('');
+
+  const q = $('q').value.trim().toLowerCase(), fe = $('fEvent').value, fc = $('fCat').value, fs = $('fStatus').value;
+  let list = rows.filter(r =>
+    (!fe || r.event === fe) && (!fc || r.category === fc) &&
+    (!fs || (fs === 'in' ? r.scans > 0 : r.scans === 0)) &&
+    (!q || [r.name, r.phone, r.email, r.department, r.passId].join(' ').toLowerCase().includes(q)));
+  list = list.slice().reverse();
+  const shown = list.slice(0, 300);
+  $('rows').innerHTML = shown.map(r => `
+    <tr>
+      <td>${esc(r.sr)}<br><small style="color:var(--muted)">${esc(r.passId)}</small></td>
+      <td>${esc(r.name)}<br><small style="color:var(--muted)">${esc(r.department)}</small></td>
+      <td>${esc(r.phone)}<br><small style="color:var(--muted)">${esc(r.email)}</small></td>
+      <td>${esc(r.event)}<br><small style="color:var(--muted)">${esc(r.category)}</small></td>
+      <td><span class="pill ${r.scans ? 'in' : 'out'}">${r.scans} / ${MAX}</span></td>
+      <td class="by">${esc(r.checkedInBy) || '—'}</td>
+      <td>${MAIL_ON ? `<span class="pill ${/^yes/i.test(r.mailed) ? 'in' : 'out'}">${/^yes/i.test(r.mailed) ? '✔ sent' : (r.mailed ? '✖ not sent' : '—')}</span>
+          <button class="small ghost" onclick="resendPass('${esc(r.email)}')">Resend</button>` : '<span class="pill out">off</span>'}</td>
+      <td>${r.scans < MAX ? `<button class="small" onclick="manualIn('${esc(r.email)}','${esc(r.category)}')">Check in</button>` : ''}
+          ${r.scans > 0 ? `<button class="small ghost" onclick="undo('${esc(r.email)}','${esc(r.category)}')">Undo</button>` : ''}</td>
+    </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">No registrations match.</td></tr>';
+  $('rowNote').textContent = list.length > shown.length
+    ? `Showing newest 300 of ${list.length}. Use search to find others.` : `${list.length} registration(s)`;
+}
+['q', 'fEvent', 'fCat', 'fStatus'].forEach(id => $(id).addEventListener('input', renderAll));
+
+function manualIn(email, cat) { if (busy) return; busy = true; check(email, cat); }
+async function undo(email, cat) {
+  if (!confirm('Remove the last ' + cat + ' entry for ' + email + '?')) return;
+  try { await api({ action: 'undo', pin: PIN, email, category: cat }); await loadList(); }
+  catch (e) { alert(e.message); }
+}
+async function resendPass(email) {
+  try { await api({ action: 'resendPass', pin: PIN, email }); alert('Pass emailed again to ' + email + '.'); loadList(); }
+  catch (e) { alert(e.message); }
+}
+
+function exportCsv() {
+  const head = ['Sr No.', 'Pass ID', 'Full Name', 'Department Code', 'Email', 'Phone', 'Category', 'Event', 'Registered On', 'Entries', 'Checked in by', 'Pass Emailed'];
+  const lines = [head].concat(rows.map(r => [r.sr, r.passId, r.name, r.department, r.email, r.phone, r.category, r.event, r.registeredOn, r.scans, r.checkedInBy, r.mailed]))
+    .map(a => a.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  a.download = F.NAME.replace(/\s+/g, '_') + '_registrations.csv';
+  a.click();
+}
+
+/* stay logged in on refresh */
+try {
+  const s = JSON.parse(sessionStorage.getItem('festAdmin'));
+  if (s && s.CAT) { $('pin').value = s.PIN; $('gate').value = s.GATE; $('evFilter').value = s.CAT; $('loginBtn').click(); }
+} catch (_) {}
+</script>
+</body>
+</html>
