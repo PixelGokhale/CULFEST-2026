@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin</title>
+<script src="config.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root { --bg:#1a0508; --card:#2e0c10; --line:#5a2a22; --text:#f8ecd4; --muted:#c9ad86; --violet:#d4ad62; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1000px; margin: auto; padding: 16px; }
+  input, select { padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #12030a; color:#fff; font-size: 16px; }
+  button { border:0; border-radius: 10px; padding: 12px 16px; font-weight: 700; font-size: 15px; cursor: pointer; background: var(--violet); color:#2a0609; }
+  button.small { padding: 7px 11px; font-size: 13px; }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .err { color: #fca5a5; min-height: 20px; margin-top: 10px; }
+
+  /* login */
+  #login { max-width: 380px; margin: 12vh auto 0; background: var(--card); padding: 26px; border-radius: 18px; border:1px solid var(--line); }
+  #login h1 { margin: 0 0 6px; font-size: 22px; }
+  #login p { color: var(--muted); margin: 0 0 18px; }
+  #login input, #login select, #login button { width: 100%; margin-bottom: 10px; }
+
+  /* app */
+  #app { display: none; }
+  header { display:flex; align-items:center; justify-content:space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header small { color: var(--muted); display:block; font-weight: 400; }
+  .tabs { display:flex; background: #12030a; border-radius: 12px; padding: 4px; }
+  .tabs button { background: transparent; color: var(--muted); padding: 9px 16px; }
+  .tabs button.active { background: var(--violet); color:#2a0609; }
+
+  .stats { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 12px; text-align:center; }
+  .stat b { display:block; font-size: 28px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+
+  /* scan */
+  .scanbox { max-width: 480px; margin: auto; }
+  #reader { border-radius: 16px; overflow: hidden; background: #000; min-height: 200px; }
+  .manual { display:flex; gap: 8px; margin-top: 12px; }
+  .manual input { flex: 1; min-width: 0; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 10px; line-height: 1.5; }
+
+  /* dashboard */
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 12px; font-size: 16px; }
+  .evrow { display:grid; grid-template-columns: 1fr 120px; gap: 10px; align-items:center; margin-bottom: 10px; font-size: 14px; }
+  .bar { height: 8px; background: #12030a; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .bar i { display:block; height: 100%; background: linear-gradient(90deg,#22c55e,#22d3ee); }
+  .evrow .num { text-align:right; color: var(--muted); }
+  .filters { display:flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters input { flex: 1; min-width: 180px; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .pill { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill.in { background: rgba(34,197,94,.15); color: #86efac; }
+  .pill.out { background: rgba(148,163,184,.12); color: var(--muted); }
+  .tools { display:flex; gap: 8px; flex-wrap: wrap; }
+  .tools a { text-decoration: none; }
+
+  /* scan result overlay */
+  #overlay { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+             text-align: center; padding: 24px; color: #fff; z-index: 20; }
+  #overlay.checking { background: #334155; }
+  #overlay.admitted { background: #16a34a; }
+  #overlay.already, #overlay.wrong_event { background: #d97706; }
+  #overlay.invalid, #overlay.error { background: #dc2626; }
+  #ov-big { font-size: 42px; font-weight: 900; }
+  #ov-name { font-size: 30px; font-weight: 700; margin-top: 18px; }
+  #ov-info { font-size: 18px; margin-top: 10px; line-height: 1.6; }
+  #ov-tap { position: absolute; bottom: 30px; opacity: .85; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <img id="loginLogo" alt="" hidden style="max-height:80px;max-width:200px;display:block;margin:0 auto 14px">
+  <h1>🔐 <span class="fest-name"></span> Admin</h1>
+  <p>Scan entry passes and see live registrations.</p>
+  <input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN">
+  <input id="gate" placeholder="Your gate / name (e.g. Main Gate)">
+  <select id="evFilter"><option value="">Scan passes for: all events</option></select>
+  <button id="loginBtn">Log in</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="app" class="wrap">
+  <header>
+    <h1><span class="fest-name"></span> Admin <small id="who"></small></h1>
+    <div class="tabs">
+      <button id="t-scan" class="active" onclick="showTab('scan')">📷 Scan</button>
+      <button id="t-dash" onclick="showTab('dash')">📊 Dashboard</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="sReg">0</b><span>Registered</span></div>
+    <div class="stat"><b id="sIn">0</b><span>Checked in</span></div>
+    <div class="stat"><b id="sLeft">0</b><span>Yet to arrive</span></div>
+  </div>
+
+  <!-- SCAN TAB -->
+  <div id="scanTab" class="scanbox">
+    <div id="reader"></div>
+    <div class="err" id="camErr"></div>
+    <form class="manual" id="manualForm">
+      <input id="manual" placeholder="Type ticket ID, e.g. FEST-1042">
+      <button>Check in</button>
+    </form>
+    <div class="hint">
+      🟢 <b>Green</b>: let them in. &nbsp; 🟠 <b>Orange</b>: pass already used, or it's for another event. &nbsp; 🔴 <b>Red</b>: fake or unknown pass.<br>
+      If a phone has no QR, search their name or number in the Dashboard tab.
+    </div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div id="dashTab" style="display:none">
+    <div class="card">
+      <h3>By event</h3>
+      <div id="byEvent"></div>
+    </div>
+    <div class="card">
+      <div class="filters">
+        <input id="q" placeholder="Search name, phone, email or ticket ID">
+        <select id="fEvent"><option value="">All events</option></select>
+        <select id="fVenue"><option value="">All venues</option></select>
+        <select id="fStatus"><option value="">All</option><option value="in">Checked in</option><option value="out">Not arrived</option></select>
+      </div>
+      <div class="tools" style="margin-bottom:12px">
+        <button class="small ghost" onclick="loadList()">↻ Refresh</button>
+        <button class="small ghost" onclick="exportCsv()">⬇ Export CSV</button>
+        <a id="sheetLink" target="_blank"><button class="small ghost">Open Google Sheet</button></a>
+        <span id="mailLeft" class="hint" style="margin:0;align-self:center"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Ticket</th><th>Name</th><th>Contact</th><th>Event</th><th>Venue</th><th>Status</th><th>Pass email</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="hint" id="rowNote"></div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div id="ov-big"></div>
+  <div id="ov-name"></div>
+  <div id="ov-info"></div>
+  <div id="ov-tap">Tap anywhere to continue</div>
+</div>
+
+<script>
+const F = window.FEST;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.title = F.NAME + ' – Admin';
+document.querySelectorAll('.fest-name').forEach(el => el.textContent = F.NAME);
+const AC = F.COLORS || {}; if (AC.gold) document.documentElement.style.setProperty('--violet', AC.gold);
+if (F.LOGO) { const l = $('loginLogo'); l.onload = () => l.hidden = false; l.src = F.LOGO; }
+(F.VENUES || []).forEach(v => $('fVenue').add(new Option(v.name || v, v.name || v)));
+F.EVENTS.forEach(e => { $('evFilter').add(new Option('Scan passes for: ' + e.name, e.name)); $('fEvent').add(new Option(e.name, e.name)); });
+
+let MAIL_ON = false, PIN = '', GATE = '', ONLY_EVENT = '', rows = [], scanner = null, scanning = false, busy = false, autoTimer = null;
+
+async function api(data) {
+  let res;
+  try { res = await fetch(F.API_URL, { method: 'POST', body: JSON.stringify(data) }); }
+  catch (_) { throw new Error('No internet connection, or the API URL in config.js is wrong.'); }
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Something went wrong.');
+  return json;
+}
+
+/* ---------- login ---------- */
+$('loginBtn').onclick = async () => {
+  PIN = $('pin').value.trim();
+  GATE = $('gate').value.trim() || 'Gate';
+  ONLY_EVENT = $('evFilter').value;
+  $('loginErr').textContent = 'Checking…';
+  try {
+    const res = await api({ action: 'list', pin: PIN });
+    try { sessionStorage.setItem('festAdmin', JSON.stringify({ PIN, GATE, ONLY_EVENT })); } catch (_) {}
+    $('login').style.display = 'none';
+    $('app').style.display = 'block';
+    $('who').textContent = GATE + (ONLY_EVENT ? ' · scanning ' + ONLY_EVENT + ' only' : ' · all events');
+    applyList(res);
+    showTab('scan');
+    setInterval(() => { if (!busy) loadList(); }, 30000);
+  } catch (e) {
+    $('loginErr').textContent = e.message;
+  }
+};
+
+/* ---------- tabs ---------- */
+function showTab(t) {
+  $('scanTab').style.display = t === 'scan' ? 'block' : 'none';
+  $('dashTab').style.display = t === 'dash' ? 'block' : 'none';
+  $('t-scan').classList.toggle('active', t === 'scan');
+  $('t-dash').classList.toggle('active', t === 'dash');
+  if (t === 'scan') startCamera(); else { stopCamera(); loadList(); }
+}
+
+function startCamera() {
+  if (scanning) return;
+  scanner = scanner || new Html5Qrcode('reader');
+  scanning = true;
+  $('camErr').textContent = '';
+  scanner.start({ facingMode: 'environment' },
+    { fps: 10, qrbox: (w, h) => { const z = Math.floor(Math.min(w, h) * 0.7); return { width: z, height: z }; } },
+    onScan, () => {}
+  ).catch(e => {
+    scanning = false;
+    $('camErr').textContent = 'Camera could not start (' + e + '). Allow camera access, and open this page over https.';
+  });
+}
+function stopCamera() {
+  if (scanner && scanning) { scanner.stop().catch(() => {}); scanning = false; }
+}
+
+/* ---------- scanning ---------- */
+function onScan(text) {
+  if (busy) return;
+  busy = true;
+  try { scanner.pause(true); } catch (_) {}
+  check(text);
+}
+
+$('manualForm').onsubmit = e => {
+  e.preventDefault();
+  const v = $('manual').value.trim();
+  if (!v || busy) return;
+  $('manual').value = '';
+  busy = true;
+  try { scanner && scanner.pause(true); } catch (_) {}
+  check(v);
+};
+
+async function check(code) {
+  show('checking', 'Checking…', '', '');
+  try {
+    const r = await api({ action: 'checkin', pin: PIN, code, gate: GATE, event: ONLY_EVENT });
+    const p = r.person || {};
+    const info = esc([p.ticketId, p.event, p.venue, p.phone ? '••••••' + String(p.phone).slice(-4) : ''].filter(Boolean).join(' · '));
+    if (r.status === 'admitted') {
+      show('admitted', '✅ ALLOW ENTRY', p.name, info);
+      markLocal(p);
+      beep(880, [80]);
+      autoTimer = setTimeout(dismiss, 2500);
+    } else if (r.status === 'already') {
+      show('already', '⚠️ ALREADY USED', p.name, info + '<br>Entered at <b>' + esc(p.checkedInAt) + '</b> via ' + esc(p.checkedInBy || 'gate'));
+      beep(330, [200, 100, 200]);
+    } else if (r.status === 'wrong_event') {
+      show('wrong_event', '⚠️ WRONG EVENT', p.name, 'This pass is for <b>' + esc(p.event) + '</b>,<br>not ' + esc(ONLY_EVENT) + '.');
+      beep(330, [200, 100, 200]);
+    } else {
+      show('invalid', '❌ INVALID PASS', '', 'This QR is not in the registration list.');
+      beep(200, [400]);
+    }
+  } catch (e) {
+    show('error', '⚠️ ERROR', '', esc(e.message));
+    beep(200, [400]);
+  }
+}
+
+function show(cls, big, name, infoHtml) {
+  const o = $('overlay');
+  o.className = cls; o.style.display = 'flex';
+  $('ov-big').textContent = big;
+  $('ov-name').textContent = name || '';
+  $('ov-info').innerHTML = infoHtml || '';
+  $('ov-tap').style.display = cls === 'checking' ? 'none' : 'block';
+}
+
+function dismiss() {
+  if ($('overlay').className === 'checking') return;
+  clearTimeout(autoTimer);
+  $('overlay').style.display = 'none';
+  busy = false;
+  if ($('dashTab').style.display === 'block') { renderAll(); return; }
+  try { scanner && scanning && scanner.resume(); } catch (_) {}
+}
+$('overlay').onclick = dismiss;
+
+let ac;
+function beep(freq, vib) {
+  try { navigator.vibrate && navigator.vibrate(vib); } catch (_) {}
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; g.gain.value = 0.25; o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + 0.25);
+  } catch (_) {}
+}
+
+/* ---------- data / dashboard ---------- */
+async function loadList() {
+  try { applyList(await api({ action: 'list', pin: PIN })); } catch (_) {}
+}
+function applyList(res) {
+  rows = res.rows || []; MAIL_ON = !!res.emailPass;
+  if (typeof res.emailsLeftToday === 'number') $('mailLeft').textContent = '✉ ' + res.emailsLeftToday + ' emails left today';
+  if (res.sheetUrl) $('sheetLink').href = res.sheetUrl;
+  renderAll();
+}
+function markLocal(p) {
+  const r = rows.find(x => x.ticketId === p.ticketId);
+  if (r) { r.checkedInAt = p.checkedInAt; r.checkedInBy = p.checkedInBy; }
+  renderStats();
+}
+
+function scope() { return ONLY_EVENT ? rows.filter(r => r.event === ONLY_EVENT) : rows; }
+
+function renderStats() {
+  const s = scope(), n = s.filter(r => r.checkedInAt).length;
+  $('sReg').textContent = s.length;
+  $('sIn').textContent = n;
+  $('sLeft').textContent = s.length - n;
+}
+
+function renderAll() {
+  renderStats();
+  const names = [...new Set([...F.EVENTS.map(e => e.name), ...rows.map(r => r.event)])];
+  $('byEvent').innerHTML = names.map(ev => {
+    const s = rows.filter(r => r.event === ev), n = s.filter(r => r.checkedInAt).length;
+    const pct = s.length ? Math.round(n / s.length * 100) : 0;
+    return `<div class="evrow"><div>${esc(ev)}<div class="bar"><i style="width:${pct}%"></i></div></div>
+            <div class="num">${n} / ${s.length} in</div></div>`;
+  }).join('');
+
+  const q = $('q').value.trim().toLowerCase(), fe = $('fEvent').value, fv = $('fVenue').value, fs = $('fStatus').value;
+  let list = rows.filter(r =>
+    (!fe || r.event === fe) && (!fv || r.venue === fv) &&
+    (!fs || (fs === 'in' ? r.checkedInAt : !r.checkedInAt)) &&
+    (!q || (r.name + ' ' + r.phone + ' ' + (r.email || '') + ' ' + (r.department || '') + ' ' + r.ticketId).toLowerCase().includes(q)));
+  list = list.slice().reverse();
+  const shown = list.slice(0, 300);
+  $('rows').innerHTML = shown.map(r => `
+    <tr>
+      <td>${esc(r.ticketId)}</td><td>${esc(r.name)}<br><small style="color:var(--muted)">${esc(r.department || '')}</small></td><td>${esc(r.phone)}<br><small style="color:var(--muted)">${esc(r.email || '')}</small></td><td>${esc(r.event)}<br><small style="color:var(--muted)">${esc(r.category || '')}</small></td><td>${esc(r.venue || '')}</td>
+      <td>${r.checkedInAt ? `<span class="pill in">In · ${esc(r.checkedInAt)}</span>` : '<span class="pill out">Not arrived</span>'}</td>
+      <td>${MAIL_ON ? (/^yes/.test(r.mailed) ? `<span class="pill in">✔ sent</span> <button class="small ghost" onclick="resendPass('${esc(r.ticketId)}')">Resend</button>` : `<span class="pill out" title="${esc(r.mailed)}">${r.mailed ? '✖ not sent' : '—'}</span> <button class="small ghost" onclick="resendPass('${esc(r.ticketId)}')">Send</button>`) : '<span class="pill out">off</span>'}</td>
+      <td>${r.checkedInAt
+          ? `<button class="small ghost" onclick="undo('${esc(r.ticketId)}')">Undo</button>`
+          : `<button class="small" onclick="manualIn('${esc(r.ticketId)}')">Check in</button>`}</td>
+    </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">No registrations match.</td></tr>';
+  $('rowNote').textContent = list.length > shown.length
+    ? `Showing newest 300 of ${list.length}. Use search to find others.` : `${list.length} registration(s)`;
+}
+['q', 'fEvent', 'fVenue', 'fStatus'].forEach(id => $(id).addEventListener('input', renderAll));
+
+async function resendPass(ticketId) {
+  try { await api({ action: 'resendPass', pin: PIN, ticketId }); alert('Pass emailed again for ' + ticketId + '.'); loadList(); }
+  catch (e) { alert(e.message); }
+}
+
+function manualIn(ticketId) {
+  if (busy) return;
+  busy = true;
+  check(ticketId);
+}
+
+async function undo(ticketId) {
+  if (!confirm('Undo check-in for ' + ticketId + '? They will be able to enter again.')) return;
+  try { await api({ action: 'undo', pin: PIN, ticketId }); await loadList(); }
+  catch (e) { alert(e.message); }
+}
+
+function exportCsv() {
+  const head = ['Ticket ID', 'Name', 'Department', 'Email', 'Phone', 'Category', 'Event', 'Venue', 'Registered At', 'Checked In At', 'Gate', 'Pass Emailed'];
+  const lines = [head].concat(rows.map(r => [r.ticketId, r.name, r.department, r.email, r.phone, r.category, r.event, r.venue, r.registeredAt, r.checkedInAt, r.checkedInBy, r.mailed]))
+    .map(a => a.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  a.download = F.NAME.replace(/\s+/g, '_') + '_registrations.csv';
+  a.click();
+}
+
+/* stay logged in on refresh */
+try {
+  const s = JSON.parse(sessionStorage.getItem('festAdmin'));
+  if (s) { $('pin').value = s.PIN; $('gate').value = s.GATE; $('evFilter').value = s.ONLY_EVENT || ''; $('loginBtn').click(); }
+} catch (_) {}
+</script>
+</body>
+</html>

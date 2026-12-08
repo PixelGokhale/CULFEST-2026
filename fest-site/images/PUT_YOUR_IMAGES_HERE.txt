@@ -1,0 +1,12 @@
+Put your pictures in this folder, then write their file names in config.js.
+
+  fest-logo.png      your fest logo (PNG with a transparent background looks best)
+  college-logo.png   your college logo
+  photo1.jpg ...      4-8 photos for the background collage (list them in config.js)
+  hackathon.jpg ...  (optional) one picture per event, about 800x500
+  sponsor1.png ...   sponsor logos
+
+Tips:
+- File names are case-sensitive once online: "Logo.PNG" is not the same as "logo.png".
+- Use names without spaces (fest-logo.png, not "fest logo final.png").
+- Keep each picture under 500 KB so the site loads fast on mobile data (compress at tinypng.com).

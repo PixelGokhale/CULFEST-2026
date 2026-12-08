@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Culfest 2026 - समन्वय</title>
+<meta name="description" content="Register for Culfest 2026 - समन्वय and get your QR entry pass.">
+<meta property="og:title" content="Culfest 2026 - समन्वय">
+<meta property="og:description" content="Register now and get your QR entry pass.">
+<meta property="og:image" content="images/fest-logo.png">
+<meta name="theme-color" content="#f8f0e1">
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Poppins:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f0e1; --paper: #fffaf1; --maroon: #7a1c1f; --maroon-d: #4a1115; --gold: #c9a15a; --gold2: #ecd49a;
+    --text: #3a1012; --muted: #7d5a46; --line: color-mix(in srgb, var(--gold) 50%, transparent);
+    --goldgrad: linear-gradient(135deg, #f0d99a, var(--gold) 55%, #a97744);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Poppins, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  a { color: inherit; text-decoration: none; }
+  [hidden] { display: none !important; }
+  .container { max-width: 1120px; margin: auto; padding: 0 20px; }
+  .deva { font-family: 'Tiro Devanagari Hindi', serif; }
+
+  /* ---------- nav ---------- */
+  nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  nav .container { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand img { height: 44px; width: auto; max-width: 110px; object-fit: contain; }
+  .brand .sep { width: 1px; height: 30px; background: var(--line); }
+  .brand span { font-family: Cinzel, serif; font-weight: 800; font-size: 19px; white-space: nowrap; color: var(--maroon); }
+  .links { display: flex; align-items: center; gap: 22px; }
+  .links a { color: var(--muted); font-size: 15px; font-weight: 500; }
+  .links a:hover { color: var(--maroon); }
+  .links .cta { background: var(--maroon); color: var(--gold2); padding: 9px 18px; border-radius: 999px; font-weight: 700; }
+  .links .cta:hover { color: #fff; }
+  @media (max-width: 760px) { .links a:not(.cta) { display: none; } .brand span { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow: hidden; padding: 60px 0 70px; text-align: center; isolation: isolate; border-bottom: 1px solid var(--line); }
+  .collage { position: absolute; inset: -12% -8%; z-index: -2; display: grid; grid-template-columns: repeat(4, 1fr);
+             grid-auto-rows: 1fr; gap: 8px; transform: rotate(-5deg); }
+  .collage div { background-size: cover; background-position: center; border-radius: 10px;
+                 filter: sepia(.35) saturate(.85); animation: drift 24s ease-in-out infinite alternate; }
+  .collage div:nth-child(odd) { animation-delay: -12s; }
+  @keyframes drift { from { transform: scale(1); } to { transform: scale(1.08); } }
+  @media (max-width: 700px) { .collage { grid-template-columns: repeat(2, 1fr); } }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 92%, transparent) 55%, var(--bg) 100%); }
+  .hero.no-photos::after { content: ''; position: absolute; inset: 0; z-index: -2; opacity: .55;
+    background:
+      repeating-radial-gradient(circle at 50% 36%, transparent 0 38px, color-mix(in srgb, var(--gold) 22%, transparent) 39px 40px),
+      repeating-conic-gradient(from 0deg at 50% 36%, color-mix(in srgb, var(--gold) 12%, transparent) 0 6deg, transparent 6deg 15deg); }
+  .hero-logo { width: min(340px, 76vw); height: auto; filter: drop-shadow(0 10px 24px rgba(74,17,21,.25)); }
+  .college { color: var(--muted); letter-spacing: 3px; text-transform: uppercase; font-size: 13px; margin-top: 12px; }
+  .hero h1 { font-family: Cinzel, serif; font-weight: 800; font-size: clamp(40px, 7vw, 74px); margin: 6px 0 0; line-height: 1.05; color: var(--maroon); }
+  .hero .subtitle { font-family: 'Tiro Devanagari Hindi', serif; font-size: clamp(30px, 5vw, 46px); color: #a3762f; }
+  .hero p.tag { font-family: Cinzel, serif; font-weight: 600; color: var(--maroon-d); font-size: clamp(16px, 2.4vw, 21px); margin: 12px auto 4px; }
+  .hero p.org { font-style: italic; color: var(--muted); margin: 0 auto 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer;
+         font: 700 16px Poppins, sans-serif; padding: 14px 28px; border-radius: 12px; color: var(--gold2); background: var(--maroon);
+         box-shadow: 0 8px 20px rgba(122,28,31,.22); }
+  .btn:hover { background: var(--maroon-d); }
+  .btn.ghost { background: transparent; color: var(--maroon); border: 1.5px solid var(--maroon); box-shadow: none; }
+  .btn.ghost:hover { background: var(--maroon); color: var(--gold2); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .hero .btn { margin: 6px; }
+  .meta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+  .meta div { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; font-weight: 600; color: var(--maroon-d); }
+
+  /* ---------- sections ---------- */
+  section { padding: 64px 0; }
+  .ornament { display: flex; align-items: center; gap: 14px; color: var(--gold); justify-content: center; margin-bottom: 8px; font-size: 18px; }
+  .ornament::before, .ornament::after { content: ''; height: 1.5px; width: 80px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .ornament::after { transform: scaleX(-1); }
+  h2 { font-family: Cinzel, serif; font-size: clamp(30px, 4vw, 40px); margin: 0 0 6px; text-align: center; color: var(--maroon); }
+  .sub { color: var(--muted); margin: 0 auto 30px; text-align: center; max-width: 620px; }
+  .about { max-width: 780px; margin: auto; text-align: center; color: var(--muted); font-size: 18px; line-height: 1.8; }
+
+  .venues { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .venues { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 440px) { .venues { grid-template-columns: 1fr; } }
+  .venue { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; text-align: center; }
+  .venue .num { width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 10px; display: grid; place-items: center;
+                background: var(--maroon); color: var(--gold2); font-weight: 800; font-family: Cinzel, serif; }
+  .venue b { display: block; font-size: 16px; color: var(--maroon-d); }
+  .venue small { color: var(--muted); }
+
+  /* events list: like the poster, each category opens like a dropdown */
+  .count { display: block; width: fit-content; margin: -14px auto 26px; border: 1.5px solid var(--gold); border-radius: 12px;
+           padding: 8px 20px; font-family: Cinzel, serif; font-weight: 700; color: var(--maroon); background: var(--paper); }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .cats { grid-template-columns: 1fr; } }
+  details.cat { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  details.cat summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+                        font-family: Cinzel, serif; font-weight: 800; font-size: 20px; color: var(--maroon); border-bottom: 1.5px solid transparent; }
+  details.cat summary::-webkit-details-marker { display: none; }
+  details.cat summary small { font-family: Poppins; font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 8px; }
+  details.cat summary .arrow { transition: transform .2s; color: var(--gold); }
+  details.cat[open] summary { border-bottom-color: var(--gold); }
+  details.cat[open] summary .arrow { transform: rotate(180deg); }
+  .evlist { list-style: none; margin: 0; padding: 8px 14px 14px; }
+  .evlist li { display: flex; align-items: center; gap: 12px; padding: 9px 6px; border-bottom: 1px dashed color-mix(in srgb, var(--gold) 35%, transparent); }
+  .evlist li:last-child { border-bottom: 0; }
+  .evlist .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--maroon); color: var(--gold2);
+               font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .evlist .nm { flex: 1; font-weight: 600; color: var(--maroon-d); }
+  .evlist .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .evlist button { flex: none; background: transparent; border: 1px solid var(--maroon); color: var(--maroon); border-radius: 8px;
+                   padding: 6px 12px; font: 600 12px Poppins; cursor: pointer; }
+  .evlist button:hover { background: var(--maroon); color: var(--gold2); }
+
+  /* ---------- registration (maroon panel) ---------- */
+  .reg-wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; }
+  @media (max-width: 860px) { .reg-wrap { grid-template-columns: 1fr; } }
+  .reg-wrap h2, .reg-wrap .sub { text-align: left; margin-left: 0; }
+  .steps { padding-left: 20px; }
+  .steps li { margin-bottom: 14px; color: var(--muted); }
+  .steps b { color: var(--maroon); }
+  .panel { background: linear-gradient(160deg, var(--maroon), var(--maroon-d)); color: #fbeedd; border: 2px solid var(--gold);
+           border-radius: 22px; padding: 26px; box-shadow: 0 20px 50px rgba(74,17,21,.28); }
+  .tabs { display: flex; background: rgba(0,0,0,.25); border-radius: 12px; padding: 4px; margin-bottom: 20px; }
+  .tabs button { flex: 1; border: 0; background: transparent; color: var(--gold2); padding: 11px; border-radius: 9px; font: 600 15px Poppins; cursor: pointer; }
+  .tabs button.active { background: var(--goldgrad); color: var(--maroon-d); }
+  .vbox { background: rgba(0,0,0,.2); border: 1px dashed var(--gold); border-radius: 14px; padding: 12px 14px; margin-bottom: 6px; }
+  .vbox h4 { margin: 0 0 8px; font-size: 12px; color: var(--gold2); letter-spacing: 1px; text-transform: uppercase; }
+  .vbox ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 20px; font-size: 14px; }
+  .vbox li { margin-bottom: 4px; break-inside: avoid; }
+  .vbox li.hl { color: var(--gold2); font-weight: 700; }
+  @media (max-width: 420px) { .vbox ol { columns: 1; } }
+  .panel label { display: block; font-size: 13px; font-weight: 600; color: var(--gold2); margin: 14px 0 6px; }
+  .panel input, .panel select { width: 100%; padding: 13px 14px; background: #fffaf1; border: 1.5px solid transparent; border-radius: 11px;
+                  color: var(--text); font: 15px Poppins; }
+  .panel input:focus, .panel select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,161,90,.35); }
+  .panel optgroup { font-weight: 700; color: var(--maroon); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 460px) { .row2 { grid-template-columns: 1fr; } }
+  .evinfo { margin-top: 8px; font-size: 14px; color: var(--gold2); }
+  .phone { display: flex; }
+  .phone span { padding: 13px 12px; background: #f1e3c8; border-radius: 11px 0 0 11px; color: var(--maroon); font-weight: 600; }
+  .phone input { border-radius: 0 11px 11px 0; }
+  .verified { color: #b9f0c6; font-size: 13px; margin-top: 6px; }
+  .verified a { color: var(--gold2); text-decoration: underline; cursor: pointer; margin-left: 6px; }
+  .otpwrap { margin-top: 12px; background: rgba(0,0,0,.22); border: 1px solid var(--gold); border-radius: 12px; padding: 12px; }
+  .otpwrap input { letter-spacing: 10px; font-size: 22px; text-align: center; font-weight: 700; }
+  .otpwrap .small { font-size: 13px; color: #e8d6bd; margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; }
+  .otpwrap button.link { background: none; border: 0; color: var(--gold2); font: 600 13px Poppins; cursor: pointer; padding: 0; white-space: nowrap; }
+  .otpwrap button.link:disabled { color: #c9b393; cursor: default; }
+  .panel .btn { width: 100%; margin-top: 20px; background: var(--goldgrad); color: var(--maroon-d); }
+  .panel .btn:hover { filter: brightness(1.06); }
+  .panel .btn.ghost { background: transparent; color: var(--gold2); border: 1.5px solid var(--gold); }
+  .msg { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 14px; }
+  .msg.err { background: #fde8e8; color: #9b1c1c; }
+  .msg.ok { background: #e7f6ea; color: #1d6b34; }
+
+  /* ---------- passes ---------- */
+  .hello { font-size: 18px; margin: 0 0 14px; }
+  .pass { background: #fffaf0; color: #2a0609; border-radius: 16px; overflow: hidden; margin-bottom: 16px; border: 2px solid var(--gold); }
+  .pass .ptop { background: linear-gradient(135deg, var(--maroon), var(--maroon-d)); color: var(--gold2); padding: 10px 16px;
+                display: flex; justify-content: space-between; align-items: center; font-family: Cinzel, serif; font-weight: 800; }
+  .pass .ptop img { height: 34px; }
+  .pass .body { display: flex; gap: 16px; padding: 16px; align-items: center; }
+  .pass .qr img, .pass .qr canvas { width: 140px !important; height: 140px !important; display: block; }
+  .pass .tid { font-family: ui-monospace, monospace; font-weight: 700; color: var(--maroon); font-size: 18px; }
+  .pass .ev-name { font-family: Cinzel, serif; font-size: 19px; font-weight: 800; margin: 4px 0; }
+  .pass .where { font-size: 13px; color: #6b4a2e; line-height: 1.5; }
+  .pass .status { font-size: 13px; color: #7a6a55; margin-top: 4px; }
+  .pass .status.in { color: #15803d; font-weight: 600; }
+  .pass .dl { margin-top: 10px; background: var(--maroon); color: var(--gold2); border: 0; padding: 8px 12px; border-radius: 8px;
+              font: 600 13px Poppins; cursor: pointer; }
+  @media (max-width: 440px) { .pass .body { flex-direction: column; text-align: center; } }
+  .row-btns { display: flex; gap: 10px; }
+  .row-btns .btn { flex: 1; padding: 12px; font-size: 14px; }
+
+  .tt { display: block; max-width: 900px; margin: auto; background: var(--paper); border: 2px solid var(--gold); border-radius: 18px;
+        padding: 10px; box-shadow: 0 14px 40px rgba(74,17,21,.15); }
+  .tt img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .tt-soon { max-width: 560px; margin: auto; text-align: center; padding: 28px; border: 1.5px dashed var(--gold); border-radius: 16px;
+             background: var(--paper); color: var(--maroon); font-family: Cinzel, serif; font-weight: 700; font-size: 18px; }
+  .sponsors { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  .sponsors a { background: #fff; border-radius: 14px; padding: 14px 20px; height: 84px; display: flex; align-items: center; border: 1.5px solid var(--gold); }
+  .sponsors img { max-height: 56px; max-width: 160px; object-fit: contain; }
+  footer { background: linear-gradient(160deg, var(--maroon), var(--maroon-d)); border-top: 3px solid var(--gold);
+           padding: 34px 0; color: #ecd9bf; text-align: center; font-size: 14px; }
+  footer img { height: 54px; margin: 0 8px 12px; }
+  .social a { margin: 0 8px; color: var(--gold2); }
+  .credit { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(236,212,154,.25); font-size: 13px; letter-spacing: .5px; color: #d9c3a3; }
+  .credit b { color: var(--gold2); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="brand" href="#">
+      <img id="navCollegeLogo" alt="College logo" hidden><i class="sep" id="navSep" hidden></i>
+      <img id="navLogo" alt="Fest logo" hidden>
+      <span data-f="NAME"></span>
+    </a>
+    <div class="links">
+      <a href="#venues">Venues</a>
+      <a href="#events">Events</a>
+      <a href="#timetable">Timetable</a>
+      <a href="#register" onclick="setTab('signin')">My Pass</a>
+      <a href="#register" class="cta" onclick="setTab('register')">Register</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="collage" id="collage"></div>
+  <div class="container">
+    <img class="hero-logo" id="heroLogo" alt="" hidden>
+    <div class="college" data-f="COLLEGE_NAME"></div>
+    <h1 data-f="NAME"></h1>
+    <div class="subtitle" data-f="SUBTITLE"></div>
+    <p class="tag" data-f="TAGLINE"></p>
+    <p class="org" data-f="ORGANISER"></p>
+    <a class="btn" href="#register" onclick="setTab('register')">Register now</a>
+    <a class="btn ghost" href="#register" onclick="setTab('signin')">Get my pass</a>
+    <div class="meta">
+      <div>📅 <span data-f="DATES"></span></div>
+      <div>📍 <span id="venueCount"></span></div>
+      <div>🎭 <span id="evCount"></span></div>
+    </div>
+  </div>
+</header>
+
+<section id="about" style="padding-bottom:20px">
+  <div class="container">
+    <div class="ornament">❖</div>
+    <h2>About</h2>
+    <p class="about" data-f="ABOUT"></p>
+  </div>
+</section>
+
+<section id="venues">
+  <div class="container">
+    <div class="ornament">❖</div>
+    <h2>Venues</h2>
+    <p class="sub">All events happen across these five venues.</p>
+    <div class="venues" id="venueGrid"></div>
+  </div>
+</section>
+
+<section id="events" style="padding-top:20px">
+  <div class="container">
+    <div class="ornament">❖</div>
+    <h2>Events</h2>
+    <p class="sub">Tap a category to see its events. Register separately for each event you want to take part in.</p>
+    <span class="count" id="countPill"></span>
+    <div class="cats" id="catList"></div>
+  </div>
+</section>
+
+<section id="timetable" style="padding-top:10px">
+  <div class="container">
+    <div class="ornament">❖</div>
+    <h2>Timetable</h2>
+    <p class="sub">Schedule of all events at Culfest 2026. Tap the image to open it full size.</p>
+    <a id="ttLink" class="tt" target="_blank" rel="noopener" hidden><img id="ttImg" alt="Culfest 2026 timetable"></a>
+    <div id="ttSoon" class="tt-soon">The timetable will be announced soon. Stay tuned!</div>
+  </div>
+</section>
+
+<section id="register">
+  <div class="container reg-wrap">
+    <div>
+      <div class="ornament" style="justify-content:flex-start">❖</div>
+      <h2>Get your entry pass</h2>
+      <p class="sub">Takes a minute. No password needed.</p>
+      <ol class="steps">
+        <li><b>Choose</b> your event, then enter your name, department, mobile number and email.</li>
+        <li id="stepOtp"><b>Verify</b> your email with the 6-digit code we send you.</li>
+        <li><b>Get your QR pass</b> instantly<span id="stepWa"></span>.</li>
+        <li><b>Lost it?</b> Check your email, or open “My Pass” and verify your email again.</li>
+        <li><b>At the venue,</b> show the QR. A volunteer scans it and you're in.</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <div id="formView">
+        <div class="tabs">
+          <button id="tab-register" class="active" onclick="setTab('register')">Register</button>
+          <button id="tab-signin" onclick="setTab('signin')">My Pass</button>
+        </div>
+
+        <!-- REGISTER -->
+        <form id="regForm" novalidate>
+          <label for="r-event">Choose your event</label>
+          <select id="r-event"></select>
+
+          <label for="r-name">Full name</label>
+          <input id="r-name" autocomplete="name" placeholder="As on your college ID">
+
+          <label for="r-dept">Department code</label>
+          <select id="r-dept"></select>
+
+          <label for="r-phone">Mobile number</label>
+          <div class="phone"><span>+91</span><input id="r-phone" inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="98765 43210"></div>
+
+          <label for="r-email">Email</label>
+          <input id="r-email" type="email" autocomplete="email" placeholder="you@gmail.com">
+          <div class="verified" id="r-verified" hidden>✔ Email verified <a onclick="forgetSession()">change</a></div>
+          <div class="otpwrap" id="r-otpwrap" hidden>
+            <label for="r-otp" style="margin-top:0">Enter the 6-digit code sent to your email</label>
+            <input id="r-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+            <div class="small"><span id="r-otpmsg"></span><button type="button" class="link" id="r-resend">Resend</button></div>
+          </div>
+
+          <button class="btn" type="submit" id="r-btn">Register</button>
+          <div class="msg" id="r-msg" hidden></div>
+        </form>
+
+        <!-- MY PASS -->
+        <form id="signForm" novalidate hidden>
+          <div id="s-namewrap">
+            <label for="s-name">Full name</label>
+            <input id="s-name" autocomplete="name" placeholder="Same name you registered with">
+          </div>
+          <label for="s-email">Email you registered with</label>
+          <input id="s-email" type="email" autocomplete="email" placeholder="you@gmail.com">
+          <div class="verified" id="s-verified" hidden>✔ Email verified <a onclick="forgetSession()">change</a></div>
+          <div class="otpwrap" id="s-otpwrap" hidden>
+            <label for="s-otp" style="margin-top:0">Enter the 6-digit code sent to your email</label>
+            <input id="s-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+            <div class="small"><span id="s-otpmsg"></span><button type="button" class="link" id="s-resend">Resend</button></div>
+          </div>
+          <button class="btn" type="submit" id="s-btn">Show my passes</button>
+          <div class="msg" id="s-msg" hidden></div>
+        </form>
+      </div>
+
+      <div id="passView" hidden>
+        <p class="hello">Namaste <b id="p-name"></b> 🙏</p>
+        <div id="p-note"></div>
+        <div id="passes"></div>
+        <div class="row-btns">
+          <button class="btn" onclick="anotherEvent()">+ Another event</button>
+          <button class="btn ghost" onclick="signOut()">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sponsorSection" hidden>
+  <div class="container">
+    <div class="ornament">❖</div>
+    <h2>Our Sponsors</h2>
+    <p class="sub">The people who make it happen.</p>
+    <div class="sponsors" id="sponsors"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div><img id="footCollegeLogo" alt="" hidden><img id="footLogo" alt="" hidden></div>
+    <div><span data-f="NAME"></span> <span class="deva" data-f="SUBTITLE"></span> · <span data-f="COLLEGE_NAME"></span></div>
+    <div style="margin-top:8px">Help: <span data-f="CONTACT"></span></div>
+    <div class="social" id="social" style="margin-top:12px"></div>
+    <div class="credit" id="credit"></div>
+  </div>
+</footer>
+
+<script>
+const F = window.FEST;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS = { dance: '💃', music: '🎵', drama: '🎭', 'fine arts': '🎨', art: '🎨', literary: '📜', gaming: '🎮', sports: '🏏' };
+const iconFor = e => e.emoji || ICONS[String(e.category || '').toLowerCase()] || '✨';
+const VENUES = (F.VENUES || []).map(v => typeof v === 'string' ? { name: v, note: '' } : v);
+const CATS = F.CATEGORIES && F.CATEGORIES.length ? F.CATEGORIES : [...new Set(F.EVENTS.map(e => e.category).filter(Boolean))];
+
+/* ================= Fill page from config ================= */
+document.querySelectorAll('[data-f]').forEach(el => { el.textContent = F[el.dataset.f] || ''; if (!F[el.dataset.f]) el.hidden = true; });
+if (!F.ABOUT) $('about').hidden = true;
+$('evCount').textContent = F.EVENTS.length + ' events · ' + CATS.length + ' categories';
+$('venueCount').textContent = VENUES.length + ' venues';
+
+const C = F.COLORS || {}, root = document.documentElement.style;
+if (C.gold) root.setProperty('--gold', C.gold);
+if (C.maroon) root.setProperty('--maroon', C.maroon);
+if (C.background) root.setProperty('--bg', C.background);
+
+function showImg(el, src, ok) {
+  if (!src) return;
+  el.onload = () => { el.hidden = false; ok && ok(); };
+  el.onerror = () => { el.hidden = true; };
+  el.src = src;
+}
+showImg($('navLogo'), F.LOGO);
+showImg($('heroLogo'), F.LOGO);
+showImg($('footLogo'), F.LOGO);
+showImg($('navCollegeLogo'), F.COLLEGE_LOGO, () => { $('navSep').hidden = false; });
+showImg($('footCollegeLogo'), F.COLLEGE_LOGO);
+if (F.LOGO) { const l = document.createElement('link'); l.rel = 'icon'; l.href = F.LOGO; document.head.appendChild(l); }
+const passLogo = new Image(); if (F.LOGO) passLogo.src = F.LOGO;
+
+// collage
+const photos = (F.COLLAGE_PHOTOS || []).filter(Boolean);
+if (photos.length) {
+  const cells = window.innerWidth < 700 ? 8 : 12;
+  $('collage').innerHTML = Array.from({ length: cells }, (_, i) =>
+    `<div style="background-image:url('${esc(photos[(i + Math.floor(i / 4)) % photos.length])}')"></div>`).join('');
+} else {
+  $('hero').classList.add('no-photos');
+}
+
+// venues
+$('venueGrid').innerHTML = VENUES.map((v, i) =>
+  `<div class="venue"><div class="num">${i + 1}</div><b>${esc(v.name)}</b><small>${esc(v.note || '')}</small></div>`).join('');
+
+// numbered event list (like the poster) — each category opens like a dropdown
+const ORDERED = CATS.flatMap(c => F.EVENTS.map((e, i) => ({ e, i })).filter(x => x.e.category === c))
+  .concat(F.EVENTS.map((e, i) => ({ e, i })).filter(x => !CATS.includes(x.e.category)));
+const NUM = {}; ORDERED.forEach((x, k) => NUM[x.i] = k + 1);
+$('countPill').textContent = F.EVENTS.length + ' Events  |  ' + CATS.length + ' Categories';
+$('catList').innerHTML = CATS.map((c, ci) => {
+  const list = ORDERED.filter(x => x.e.category === c);
+  return `<details class="cat" ${ci < 2 ? 'open' : ''}>
+    <summary><span>${esc(c.toUpperCase())}<small>${list.length} events</small></span><span class="arrow">▾</span></summary>
+    <ul class="evlist">${list.map(({ e, i }) => `
+      <li><span class="n">${NUM[i]}</span>
+        <span class="nm">${esc(e.name)}</span>
+        <button onclick="pickEvent(${i})">Register</button></li>`).join('')}
+    </ul></details>`;
+}).join('');
+
+// registration dropdowns: "DANCE - Western Group Dance"
+$('r-event').innerHTML = '<option value="">Select an event…</option>' + CATS.map(c =>
+  `<optgroup label="${esc(c.toUpperCase())}">` + ORDERED.filter(x => x.e.category === c).map(({ e, i }) =>
+    `<option value="${i}">${esc(c.toUpperCase())} - ${esc(e.name)}</option>`).join('') + '</optgroup>').join('');
+$('r-dept').innerHTML = '<option value="">Select your department…</option>' +
+  (F.DEPARTMENTS || []).map(d => `<option>${esc(d)}</option>`).join('');
+
+function selectedEvent() { const v = $('r-event').value; return v === '' ? null : F.EVENTS[Number(v)]; }
+function eventByName(n) { return F.EVENTS.find(e => e.name === n); }
+function showEvInfo() {}
+$('r-event').onchange = showEvInfo;
+
+function pickEvent(i) {
+  if (!$('passView').hidden) anotherEvent();
+  setTab('register');
+  $('r-event').value = String(i); showEvInfo();
+  $('register').scrollIntoView();
+}
+
+// timetable image
+if (F.TIMETABLE_IMAGE) {
+  const im = $('ttImg');
+  im.onload = () => { $('ttLink').hidden = false; $('ttSoon').hidden = true; };
+  im.onerror = () => { $('ttLink').hidden = true; $('ttSoon').hidden = false; };
+  $('ttLink').href = F.TIMETABLE_IMAGE; im.src = F.TIMETABLE_IMAGE;
+}
+
+// sponsors + social
+const sp = (F.SPONSORS || []).filter(s => s && s.logo);
+if (sp.length) {
+  $('sponsorSection').hidden = false;
+  $('sponsors').innerHTML = sp.map(s => `<a href="${esc(s.link || '#')}" target="_blank" rel="noopener" title="${esc(s.name)}"><img src="${esc(s.logo)}" alt="${esc(s.name)}"></a>`).join('');
+}
+const so = F.SOCIAL || {};
+$('social').innerHTML = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['website', 'Website']]
+  .filter(([k]) => so[k]).map(([k, t]) => `<a href="${esc(so[k])}" target="_blank" rel="noopener">${t}</a>`).join(' · ');
+
+$('credit').innerHTML = '© ' + esc(F.NAME) + ' &nbsp;·&nbsp; Designed &amp; Developed by <b>' + esc(F.CREDIT || 'Gokhale Rohan') + '</b>';
+
+/* ================= API + settings from server ================= */
+async function api(data) {
+  let res;
+  try { res = await fetch(F.API_URL, { method: 'POST', body: JSON.stringify(data) }); }
+  catch (_) { throw new Error('Could not reach the server. Check your internet and try again.'); }
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Something went wrong.');
+  return json;
+}
+let INFO = { otp: false, emailPass: false };
+const infoReady = api({ action: 'info' }).then(r => { INFO = r; applyInfo(); }).catch(() => {});
+function applyInfo() {
+  $('stepOtp').hidden = !INFO.otp;
+  $('stepWa').textContent = INFO.emailPass ? ' on screen and by email' : ' on screen';
+  $('s-namewrap').hidden = INFO.otp;        // with a verified email, the name isn't needed
+  refreshVerified();
+  setBtnLabels();
+}
+
+/* ================= OTP session ================= */
+function getSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem('festSession'));
+    if (s && Date.now() - s.t < 5.5 * 3600e3) return s;
+  } catch (_) {}
+  return null;
+}
+function saveSession(session, email) { try { localStorage.setItem('festSession', JSON.stringify({ session, email, t: Date.now() })); } catch (_) {} }
+function forgetSession() { try { localStorage.removeItem('festSession'); } catch (_) {} refreshVerified(); setBtnLabels(); }
+function cleanEmail(v) { const e = String(v || '').trim().toLowerCase(); return /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/.test(e) ? e : ''; }
+function cleanPhone(v) { let d = String(v || '').replace(/\D/g, ''); if (d.length > 10) d = d.slice(-10); return /^[6-9]\d{9}$/.test(d) ? d : ''; }
+
+function refreshVerified() {
+  const s = getSession();
+  ['r', 's'].forEach(f => {
+    const ok = INFO.otp && s && s.email === cleanEmail($(f + '-email').value);
+    $(f + '-verified').hidden = !ok;
+    if (ok || $(f + '-otpwrap').dataset.email !== cleanEmail($(f + '-email').value)) $(f + '-otpwrap').hidden = true;
+  });
+}
+function setBtnLabels() {
+  const s = getSession();
+  ['r', 's'].forEach(f => {
+    const base = f === 'r' ? 'Register' : 'Show my passes';
+    let label = base;
+    if (INFO.otp) {
+      const verified = s && s.email === cleanEmail($(f + '-email').value);
+      if (!verified) label = $(f + '-otpwrap').hidden ? 'Send code to my email' : 'Verify code & ' + (f === 'r' ? 'register' : 'continue');
+    }
+    $(f + '-btn').textContent = label;
+  });
+}
+['r', 's'].forEach(f => {
+  $(f + '-email').addEventListener('input', () => {
+    const other = f === 'r' ? 's' : 'r';
+    if (!$(other + '-email').value) $(other + '-email').value = $(f + '-email').value;
+    refreshVerified(); setBtnLabels();
+  });
+  $(f + '-resend').onclick = () => sendOtp(f).catch(err => showMsg(f, err.message, 'err'));
+});
+
+const timers = {};
+function startTimer(f) {
+  let t = 45; clearInterval(timers[f]);
+  $(f + '-resend').disabled = true; $(f + '-resend').textContent = 'Resend in ' + t + 's';
+  timers[f] = setInterval(() => {
+    t--; $(f + '-resend').textContent = t > 0 ? 'Resend in ' + t + 's' : 'Resend OTP';
+    if (t <= 0) { clearInterval(timers[f]); $(f + '-resend').disabled = false; }
+  }, 1000);
+}
+async function sendOtp(f) {
+  const email = cleanEmail($(f + '-email').value);
+  if (!email) throw new Error('Enter a valid email address.');
+  const r = await api({ action: 'sendOtp', email });
+  const w = $(f + '-otpwrap'); w.hidden = false; w.dataset.email = email;
+  $(f + '-otpmsg').textContent = r.message || 'OTP sent';
+  $(f + '-otp').value = ''; $(f + '-otp').focus();
+  startTimer(f); setBtnLabels();
+}
+
+/** returns {session} or {phone} when ready; returns null if we just sent an OTP and need the user to type it */
+async function ensureVerified(f) {
+  await infoReady;
+  const email = cleanEmail($(f + '-email').value);
+  if (!email) throw new Error('Enter a valid email address.');
+  if (!INFO.otp) return { email };
+  const s = getSession();
+  if (s && s.email === email) return { session: s.session };
+  const w = $(f + '-otpwrap');
+  if (w.hidden || w.dataset.email !== email) { await sendOtp(f); return null; }
+  const otp = $(f + '-otp').value.replace(/\D/g, '');
+  if (otp.length !== 6) throw new Error('Enter the 6-digit code sent to your email.');
+  const r = await api({ action: 'verifyOtp', email, otp });
+  saveSession(r.session, email);
+  w.hidden = true; clearInterval(timers[f]);
+  refreshVerified(); setBtnLabels();
+  return { session: r.session };
+}
+
+function showMsg(f, text, type) { const m = $(f + '-msg'); m.textContent = text; m.className = 'msg ' + type; m.hidden = !text; }
+
+async function run(f, work) {
+  const btn = $(f + '-btn'), label = btn.textContent;
+  showMsg(f, '', '');
+  btn.disabled = true; btn.textContent = 'Please wait…';
+  try {
+    const auth = await ensureVerified(f);
+    if (auth) await work(auth);
+  } catch (err) {
+    if (err.message === 'SESSION_EXPIRED') { forgetSession(); showMsg(f, 'Your verification expired. Tap "Send code" to verify your email again.', 'err'); }
+    else showMsg(f, err.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = label; setBtnLabels();
+  }
+}
+
+/* ================= Register / sign in ================= */
+$('regForm').onsubmit = e => {
+  e.preventDefault();
+  const ev = selectedEvent(), name = $('r-name').value.trim(), department = $('r-dept').value;
+  if (!ev) return showMsg('r', 'Please choose your event.', 'err');
+  if (name.length < 3) return showMsg('r', 'Please enter your full name.', 'err');
+  if (!department) return showMsg('r', 'Please select your department code.', 'err');
+  const phone = cleanPhone($('r-phone').value);
+  if (!phone) return showMsg('r', 'Please enter a valid 10-digit mobile number.', 'err');
+  run('r', async auth => {
+    const res = await api(Object.assign({ action: 'register', name, department, phone, category: ev.category, event: ev.name, venue: ev.venue || '' }, auth));
+    const note = res.existing ? 'You were already registered for this event. Here is your pass.'
+      : '✅ Registered for ' + ev.name + '!' + (res.emailed === true ? ' Your pass has also been emailed to you.' :
+        res.emailed === false ? ' Please download your pass below.' : ' Save your pass below.');
+    done(cleanEmail($('r-email').value), res.passes, note);
+  });
+};
+$('signForm').onsubmit = e => {
+  e.preventDefault();
+  run('s', async auth => {
+    const res = await api(Object.assign({ action: 'signin', name: $('s-name').value }, auth));
+    done(cleanEmail($('s-email').value), res.passes, '');
+  });
+};
+
+function setTab(t) {
+  if (!$('passView').hidden) return;
+  $('regForm').hidden = t !== 'register';
+  $('signForm').hidden = t !== 'signin';
+  $('tab-register').classList.toggle('active', t === 'register');
+  $('tab-signin').classList.toggle('active', t === 'signin');
+}
+
+/* ================= Passes ================= */
+let current = { email: '', passes: [] };
+function done(email, passes, note) {
+  try { localStorage.setItem('festPasses', JSON.stringify({ email, passes })); } catch (_) {}
+  showPasses(email, passes, note);
+}
+function showPasses(email, passes, note) {
+  current = { email, passes };
+  $('formView').hidden = true; $('passView').hidden = false;
+  $('p-name').textContent = passes[0] ? passes[0].name : '';
+  $('p-note').innerHTML = note ? `<div class="msg ok" style="margin:0 0 14px">${esc(note)}</div>` : '';
+  $('passes').innerHTML = passes.map((p, i) => {
+    const ev = eventByName(p.event) || {};
+    return `
+    <div class="pass">
+      <div class="ptop"><span>${esc(F.NAME)}</span>${F.LOGO ? `<img src="${esc(F.LOGO)}" alt="">` : ''}</div>
+      <div class="body">
+        <div class="qr" id="qr${i}"></div>
+        <div>
+          <div class="tid">${esc(p.ticketId)}</div>
+          <div class="ev-name">${esc(p.event)}</div>
+          <div>${esc(p.name)}</div>
+          <div class="where">${p.venue ? '📍 ' + esc(p.venue) : ''}${ev.when ? '<br>🕒 ' + esc(ev.when) : ''}</div>
+          <div class="status ${p.checkedInAt ? 'in' : ''}">${p.checkedInAt ? '✔ Checked in · ' + esc(p.checkedInAt) : 'Show this QR at the venue · valid once'}</div>
+          <button class="dl" onclick="downloadPass(${i})">⬇ Download pass</button>
+        </div>
+      </div>
+    </div>`; }).join('');
+  passes.forEach((p, i) => new QRCode($('qr' + i), { text: p.token, width: 400, height: 400, correctLevel: QRCode.CorrectLevel.M }));
+  $('register').scrollIntoView();
+}
+
+function downloadPass(i) {
+  const p = current.passes[i], ev = eventByName(p.event) || {};
+  const css = getComputedStyle(document.documentElement);
+  const gold = css.getPropertyValue('--gold').trim(), gold2 = css.getPropertyValue('--gold2').trim(), maroon = css.getPropertyValue('--maroon').trim() || '#7a1c1f';
+  const c = document.createElement('canvas'); c.width = 640; c.height = 960;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fffaf0'; x.fillRect(0, 0, 640, 960);
+  const g = x.createLinearGradient(0, 0, 640, 220); g.addColorStop(0, maroon); g.addColorStop(1, '#2d040b');
+  x.fillStyle = g; x.fillRect(0, 0, 640, 220);
+  x.strokeStyle = gold; x.lineWidth = 8; x.strokeRect(4, 4, 632, 952);
+  x.textAlign = 'center';
+  if (passLogo.complete && passLogo.naturalWidth) {
+    const h = 150, w = Math.min(300, passLogo.naturalWidth * h / passLogo.naturalHeight);
+    x.drawImage(passLogo, 320 - w / 2, 16, w, h);
+  }
+  x.fillStyle = gold2; x.font = 'bold 30px Cinzel, serif'; x.fillText(F.NAME + (F.SUBTITLE ? ' · ' + F.SUBTITLE : ''), 320, 200, 600);
+  x.drawImage($('qr' + i).querySelector('canvas'), 140, 250, 360, 360);
+  x.fillStyle = maroon; x.font = 'bold 30px monospace'; x.fillText(p.ticketId, 320, 660);
+  x.fillStyle = '#2a0609'; x.font = 'bold 36px Cinzel, serif'; x.fillText(p.event, 320, 715, 600);
+  x.font = '26px Poppins, sans-serif'; x.fillText(p.name, 320, 760, 600);
+  x.fillStyle = '#6b4a2e'; x.font = '22px Poppins, sans-serif';
+  x.fillText([p.venue, ev.when].filter(Boolean).join('  ·  '), 320, 805, 600);
+  x.fillText(F.DATES || '', 320, 840, 600);
+  x.fillStyle = '#8a7a66'; x.font = '18px Poppins, sans-serif';
+  x.fillText('Show this QR at the venue · valid for one entry', 320, 915);
+  const a = document.createElement('a'); a.download = p.ticketId + '.png';
+  try { a.href = c.toDataURL('image/png'); } catch (_) { alert('Please take a screenshot of your pass instead.'); return; }
+  a.click();
+}
+
+function anotherEvent() {
+  $('passView').hidden = true; $('formView').hidden = false;
+  setTab('register');
+  $('r-email').value = current.email || $('r-email').value;
+  if (current.passes[0]) $('r-name').value = current.passes[0].name;
+  $('r-event').value = ''; showEvInfo(); refreshVerified(); setBtnLabels();
+}
+function signOut() {
+  try { localStorage.removeItem('festPasses'); } catch (_) {}
+  forgetSession();
+  current = { email: '', passes: [] };
+  ['r-name', 'r-phone', 'r-email', 's-name', 's-email'].forEach(id => $(id).value = '');
+  anotherEvent();
+}
+
+// show saved passes on this device
+try {
+  const saved = JSON.parse(localStorage.getItem('festPasses'));
+  if (saved && saved.passes && saved.passes.length) { showPasses(saved.email || '', saved.passes, ''); window.scrollTo(0, 0); }
+} catch (_) {}
+setBtnLabels();
+</script>
+</body>
+</html>
