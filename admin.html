@@ -105,6 +105,8 @@
   <input id="gate" placeholder="e.g. Rohan" autocomplete="name">
   <label for="evFilter">Scan passes for</label>
   <select id="evFilter"><option value="">Choose a category…</option></select>
+  <label for="venueSel">Venue (where you are scanning)</label>
+  <select id="venueSel"><option value="">Choose a venue…</option></select>
   <button id="loginBtn">Log in</button>
   <div class="err" id="loginErr"></div>
 </div>
@@ -152,6 +154,7 @@
         <select id="fCat"><option value="">All categories</option></select>
         <select id="fStatus"><option value="">All</option><option value="in">Done</option><option value="out">Left</option></select>
       </div>
+      <div class="err" id="verWarn" hidden></div>
       <div class="tools" style="margin-bottom:12px">
         <button class="small ghost" onclick="loadList()">↻ Refresh</button>
         <button class="small ghost" onclick="exportCsv()">⬇ Export CSV</button>
@@ -160,7 +163,7 @@
       </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Sr</th><th>Name</th><th>Contact</th><th>Event</th><th>Entries</th><th>Checked in by</th><th>Pass email</th><th></th></tr></thead>
+          <thead><tr><th>Sr</th><th>Name</th><th>Contact</th><th>Event</th><th>Entries</th><th>Checked in by</th><th>Venue</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -190,9 +193,10 @@ if (AC.gold) rs.setProperty('--gold', AC.gold);
 const CATS = F.CATEGORIES && F.CATEGORIES.length ? F.CATEGORIES : [...new Set(F.EVENTS.map(e => e.category))];
 if (F.LOGO) { [$('loginLogo'), $('hdrLogo')].forEach(l => { l.onload = () => l.hidden = false; l.src = F.LOGO; }); }
 CATS.forEach(c => { $('evFilter').add(new Option(c, c)); $('fCat').add(new Option(c, c)); });
+(F.VENUES || []).map(v => v.name || v).forEach(v => $('venueSel').add(new Option(v, v)));
 F.EVENTS.forEach(e => $('fEvent').add(new Option(e.category.toUpperCase() + ' - ' + e.name, e.name)));
 
-let MAIL_ON = false, MAX = 3, PIN = '', GATE = '', CAT = '', rows = [], scanner = null, scanning = false, busy = false, autoTimer = null;
+let MAX = 3, PIN = '', GATE = '', CAT = '', VENUE = '', rows = [], scanner = null, scanning = false, busy = false, autoTimer = null;
 
 async function api(data) {
   let res;
@@ -208,15 +212,17 @@ $('loginBtn').onclick = async () => {
   PIN = $('pin').value.trim();
   GATE = $('gate').value.trim();
   CAT = $('evFilter').value;
+  VENUE = $('venueSel').value;
   if (!GATE) { $('loginErr').textContent = 'Please enter your name.'; return; }
   if (!CAT) { $('loginErr').textContent = 'Please choose the category you are scanning for.'; return; }
+  if (!VENUE && $('venueSel').options.length > 1) { $('loginErr').textContent = 'Please choose the venue where you are scanning.'; return; }
   $('loginErr').textContent = 'Checking…';
   try {
     const res = await api({ action: 'list', pin: PIN });
-    try { sessionStorage.setItem('festAdmin', JSON.stringify({ PIN, GATE, CAT })); } catch (_) {}
+    try { sessionStorage.setItem('festAdmin', JSON.stringify({ PIN, GATE, CAT, VENUE })); } catch (_) {}
     $('login').style.display = 'none';
     $('app').style.display = 'block';
-    $('who').innerHTML = esc(GATE) + ' · scanning <b>' + esc(CAT) + '</b> · <a href="#" onclick="logout();return false" style="color:inherit">change</a>';
+    $('who').innerHTML = esc(GATE) + ' · scanning <b>' + esc(CAT) + '</b>' + (VENUE ? ' at <b>' + esc(VENUE) + '</b>' : '') + ' · <a href="#" onclick="logout();return false" style="color:inherit">change</a>';
     $('lReg').textContent = CAT + ' registered';
     applyList(res);
     showTab('scan');
@@ -271,12 +277,12 @@ const ord = n => ['1st', '2nd', '3rd'][n - 1] || n + 'th';
 async function check(code, cat) {
   show('checking', 'Checking…', '', '');
   try {
-    const r = await api({ action: 'checkin', pin: PIN, code, gate: GATE, category: cat });
+    const r = await api({ action: 'checkin', pin: PIN, code, gate: GATE, category: cat, venue: VENUE });
     const p = r.person || {};
     const who = esc([p.passId, p.department].filter(Boolean).join(' · '));
     if (r.status === 'admitted') {
       show('admitted', '✅ ALLOW ENTRY', p.name,
-        `<b>${esc(cat)}</b>: ${esc((p.events || []).join(', '))}<br>${who}<br><span style="font-size:24px;font-weight:800">${ord(r.count)} entry · ${r.count} of ${r.max}</span>`);
+        `<b>${esc(cat)}</b>: ${esc((p.events || []).join(', '))}${VENUE ? ' · ' + esc(VENUE) : ''}<br>${who}<br><span style="font-size:24px;font-weight:800">${ord(r.count)} entry · ${r.count} of ${r.max}</span>`);
       beep(880, [80]);
       autoTimer = setTimeout(dismiss, 2500);
     } else if (r.status === 'limit') {
@@ -328,7 +334,12 @@ function beep(freq, vib) {
 /* ---------- data / dashboard ---------- */
 async function loadList() { try { applyList(await api({ action: 'list', pin: PIN })); } catch (_) {} }
 function applyList(res) {
-  rows = res.rows || []; MAIL_ON = !!res.emailPass; MAX = res.maxScans || 3;
+  rows = res.rows || []; MAX = res.maxScans || 3;
+  // warn if the Google script is an older version than this page expects
+  const old = !(res.version >= 4);
+  $('verWarn').hidden = !old;
+  $('verWarn').innerHTML = '⚠️ The Google Apps Script is an <b>old version</b>. In Apps Script: Deploy → Manage deployments → ✏️ → Version: <b>New version</b> → Deploy.';
+  if (old && !window._warned) { window._warned = true; alert('Warning: the Google Apps Script running now is an OLD version.\n\nIn Apps Script: Deploy → Manage deployments → ✏️ → Version: New version → Deploy.'); }
   if (typeof res.emailsLeftToday === 'number') $('mailLeft').textContent = '✉ ' + res.emailsLeftToday + ' emails left today';
   if (res.sheetUrl) $('sheetLink').href = res.sheetUrl;
   renderAll();
@@ -360,7 +371,7 @@ function renderAll() {
   let list = rows.filter(r =>
     (!fe || r.event === fe) && (!fc || r.category === fc) &&
     (!fs || (fs === 'in' ? r.scans > 0 : r.scans === 0)) &&
-    (!q || [r.name, r.phone, r.email, r.department, r.passId].join(' ').toLowerCase().includes(q)));
+    (!q || [r.name, r.phone, r.email, r.department, r.passId, r.venue].join(' ').toLowerCase().includes(q)));
   list = list.slice().reverse();
   const shown = list.slice(0, 300);
   $('rows').innerHTML = shown.map(r => `
@@ -371,10 +382,10 @@ function renderAll() {
       <td>${esc(r.event)}<br><small style="color:var(--muted)">${esc(r.category)}</small></td>
       <td><span class="pill ${r.scans ? 'in' : 'out'}">${r.scans} / ${MAX}</span></td>
       <td class="by">${esc(r.checkedInBy) || '—'}</td>
-      <td>${MAIL_ON ? `<span class="pill ${/^yes/i.test(r.mailed) ? 'in' : 'out'}">${/^yes/i.test(r.mailed) ? '✔ sent' : (r.mailed ? '✖ not sent' : '—')}</span>
-          <button class="small ghost" onclick="resendPass('${esc(r.email)}')">Resend</button>` : '<span class="pill out">off</span>'}</td>
+      <td class="by">${esc(r.venue) || '—'}</td>
       <td>${r.scans < MAX ? `<button class="small" onclick="manualIn('${esc(r.email)}','${esc(r.category)}')">Check in</button>` : ''}
-          ${r.scans > 0 ? `<button class="small ghost" onclick="undo('${esc(r.email)}','${esc(r.category)}')">Undo</button>` : ''}</td>
+          ${r.scans > 0 ? `<button class="small ghost" onclick="undo('${esc(r.email)}','${esc(r.category)}')">Undo</button>` : ''}
+          <button class="small ghost" title="Email the QR pass again" onclick="resendPass('${esc(r.email)}')">✉</button></td>
     </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">No registrations match.</td></tr>';
   $('rowNote').textContent = list.length > shown.length
     ? `Showing newest 300 of ${list.length}. Use search to find others.` : `${list.length} registration(s)`;
@@ -393,8 +404,8 @@ async function resendPass(email) {
 }
 
 function exportCsv() {
-  const head = ['Sr No.', 'Pass ID', 'Full Name', 'Department Code', 'Email', 'Phone', 'Category', 'Event', 'Registered On', 'Entries', 'Checked in by', 'Pass Emailed'];
-  const lines = [head].concat(rows.map(r => [r.sr, r.passId, r.name, r.department, r.email, r.phone, r.category, r.event, r.registeredOn, r.scans, r.checkedInBy, r.mailed]))
+  const head = ['Sr No.', 'Pass ID', 'Full Name', 'Department Code', 'Email', 'Phone', 'Category', 'Event', 'Registered On', 'Entries', 'Checked in by', 'Venue'];
+  const lines = [head].concat(rows.map(r => [r.sr, r.passId, r.name, r.department, r.email, r.phone, r.category, r.event, r.registeredOn, r.scans, r.checkedInBy, r.venue]))
     .map(a => a.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(','));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
@@ -405,7 +416,7 @@ function exportCsv() {
 /* stay logged in on refresh */
 try {
   const s = JSON.parse(sessionStorage.getItem('festAdmin'));
-  if (s && s.CAT) { $('pin').value = s.PIN; $('gate').value = s.GATE; $('evFilter').value = s.CAT; $('loginBtn').click(); }
+  if (s && s.CAT) { $('pin').value = s.PIN; $('gate').value = s.GATE; $('evFilter').value = s.CAT; $('venueSel').value = s.VENUE || ''; $('loginBtn').click(); }
 } catch (_) {}
 </script>
 </body>
