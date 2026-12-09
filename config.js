@@ -12,7 +12,7 @@ window.FEST = {
   ORGANISER:    'Organised by the Extra Curricular Committee (ECC)',
   DATES:        '21 – 23 December 2026',
   COLLEGE_NAME: "St. Xavier's College (Autonomous), Ahmedabad",   // double quotes because the name has an apostrophe
-  CONTACT:      '987XXXXXXX',
+  CONTACT:      'Rohan : 9428226016',
   PARTICIPANT_NOTE: 'Registration is only for students taking part in events. If you are coming to watch, you do not need to register.',
   CREDIT:       'Gokhale Rohan',              // footer: "Designed & Developed by ..."
   ABOUT:        'Culfest is more than an annual gathering. It is a platform where art, culture and talent converge. It celebrates the spirit of creativity, collaboration and youthful energy, creating unforgettable experiences for both participants and audience.',
