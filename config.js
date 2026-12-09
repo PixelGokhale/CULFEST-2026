@@ -107,5 +107,5 @@ window.FEST = {
   ],
 
   /* ---------- Social links (leave '' to hide) ---------- */
-  SOCIAL: { instagram: '@eccsxca', youtube: '', website: 'sxca.edu.in' }
+  SOCIAL: { instagram: 'https://www.instagram.com/eccsxca/', youtube: '', website: 'https://sxca.edu.in/' }
 };
