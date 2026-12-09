@@ -23,10 +23,10 @@ window.FEST = {
 
   /* ---------- Background collage (4–8 photos, under 300 KB each) ---------- */
   COLLAGE_PHOTOS: [
-    // 'images/photo1.jpg',
-    // 'images/photo2.jpg',
-    // 'images/photo3.jpg',
-    // 'images/photo4.jpg',
+     'images/photo1.jpg',
+     'images/photo2.jpg',
+     'images/photo3.jpg',
+     'images/photo4.jpg',
   ],
 
   /* ---------- Timetable ----------
