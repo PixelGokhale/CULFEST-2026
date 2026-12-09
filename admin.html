@@ -24,6 +24,11 @@
   button.ghost { background: transparent; border: 1.5px solid var(--maroon); color: var(--maroon); }
   button.ghost:hover { background: var(--maroon); color: var(--gold2); }
   .err { color: #b42318; min-height: 20px; margin-top: 10px; }
+  .sync { display: inline-block !important; margin-top: 4px; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: #e3f4e7; color: #1d6b34; }
+  .sync.wait { background: #fff1d6; color: #8a5a00; }
+  .sync.off { background: #fde8e8; color: #9b1c1c; }
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; max-width: 92vw; background: var(--maroon-d); color: #fff;
+           padding: 12px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); display: none; }
 
   /* login (maroon card like the registration box) */
   #login { max-width: 400px; margin: 10vh auto 0; background: linear-gradient(160deg, var(--maroon), var(--maroon-d)); color: #fbeedd;
@@ -113,7 +118,7 @@
 
 <div id="app" class="wrap">
   <header>
-    <h1><img id="hdrLogo" alt="" hidden><span><span class="fest-name"></span> Admin <small id="who"></small></span></h1>
+    <h1><img id="hdrLogo" alt="" hidden><span><span class="fest-name"></span> Admin <small id="who"></small><small id="sync" class="sync"></small></span></h1>
     <div class="tabs">
       <button id="t-scan" class="active" onclick="showTab('scan')">📷 Scan</button>
       <button id="t-dash" onclick="showTab('dash')">📊 Dashboard</button>
@@ -131,13 +136,13 @@
     <div id="reader"></div>
     <div class="err" id="camErr"></div>
     <form class="manual" id="manualForm">
-      <input id="manual" placeholder="Pass ID (e.g. CF-1042) or email">
+      <input id="manual" placeholder="Ticket code (e.g. CU-1042) or email">
       <button>Check in</button>
     </form>
     <div class="hint">
       🟢 <b>Green</b>: let them in (shows entry 1, 2 or 3 of 3). &nbsp; 🟠 <b>Orange</b>: not registered for this category.
       &nbsp; 🔴 <b>Red</b>: entry limit reached, or fake pass.<br>
-      If a phone has no QR, type their pass ID or email above, or search them in the Dashboard tab.
+      If a phone has no QR, type their ticket code or email above, or search them in the Dashboard tab.
     </div>
   </div>
 
@@ -149,7 +154,7 @@
     </div>
     <div class="card">
       <div class="filters">
-        <input id="q" placeholder="Search name, phone, email, department or pass ID">
+        <input id="q" placeholder="Search name, phone, email, department or ticket code">
         <select id="fEvent"><option value="">All events</option></select>
         <select id="fCat"><option value="">All categories</option></select>
         <select id="fStatus"><option value="">All</option><option value="in">Done</option><option value="out">Left</option></select>
@@ -163,7 +168,7 @@
       </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Sr</th><th>Name</th><th>Contact</th><th>Event</th><th>Entries</th><th>Checked in by</th><th>Venue</th><th></th></tr></thead>
+          <thead><tr><th>Ticket</th><th>Name</th><th>Contact</th><th>Event</th><th>Entries</th><th>Checked in by</th><th>Venue</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -172,6 +177,7 @@
   </div>
 </div>
 
+<div id="toast"></div>
 <div id="overlay">
   <div id="ov-big"></div>
   <div id="ov-name"></div>
@@ -197,6 +203,9 @@ CATS.forEach(c => { $('evFilter').add(new Option(c, c)); $('fCat').add(new Optio
 F.EVENTS.forEach(e => $('fEvent').add(new Option(e.category.toUpperCase() + ' - ' + e.name, e.name)));
 
 let MAX = 3, PIN = '', GATE = '', CAT = '', VENUE = '', rows = [], scanner = null, scanning = false, busy = false, autoTimer = null;
+// ---- instant scanning: decide on this phone, send to the server in the background ----
+let PM = new Map(), BYID = new Map(), QUEUE = [], sending = false;
+try { QUEUE = JSON.parse(localStorage.getItem('festQueue') || '[]'); } catch (_) {}
 
 async function api(data) {
   let res;
@@ -226,7 +235,8 @@ $('loginBtn').onclick = async () => {
     $('lReg').textContent = CAT + ' registered';
     applyList(res);
     showTab('scan');
-    setInterval(() => { if (!busy) loadList(); }, 30000);
+    setInterval(() => { if (!busy && !sending) loadList(); }, 20000);
+    flushQueue();
   } catch (e) {
     $('loginErr').textContent = e.message;
   }
@@ -275,16 +285,31 @@ $('manualForm').onsubmit = e => {
 
 const ord = n => ['1st', '2nd', '3rd'][n - 1] || n + 'th';
 async function check(code, cat) {
-  show('checking', 'Checking…', '', '');
+  const local = await decideLocally(code, cat);
+  if (local) {                                    // instant: no waiting for the server
+    if (local.status === 'admitted') enqueue(code, cat);
+    return render(local, cat);
+  }
+  show('checking', 'Checking…', '', '');          // unknown pass (e.g. registered a minute ago): ask the server
   try {
-    const r = await api({ action: 'checkin', pin: PIN, code, gate: GATE, category: cat, venue: VENUE });
+    const r = await api({ action: 'checkin', pin: PIN, code, gate: GATE, category: cat, venue: VENUE, at: Date.now() });
+    if (r.status === 'admitted' && r.person && r.person.email) setLocalCount(r.person.email, cat, r.count);
+    render(r, cat);
+    loadList();
+  } catch (e) {
+    show('error', '⚠️ NO CONNECTION', '', 'This pass is not on this phone yet and the server could not be reached.<br>Write down the ticket code and name, and check them in later.');
+    beep(200, [400]);
+  }
+}
+function render(r, cat) {
+  try {
     const p = r.person || {};
     const who = esc([p.passId, p.department].filter(Boolean).join(' · '));
     if (r.status === 'admitted') {
       show('admitted', '✅ ALLOW ENTRY', p.name,
         `<b>${esc(cat)}</b>: ${esc((p.events || []).join(', '))}${VENUE ? ' · ' + esc(VENUE) : ''}<br>${who}<br><span style="font-size:24px;font-weight:800">${ord(r.count)} entry · ${r.count} of ${r.max}</span>`);
       beep(880, [80]);
-      autoTimer = setTimeout(dismiss, 2500);
+      autoTimer = setTimeout(dismiss, 1800);
     } else if (r.status === 'limit') {
       show('limit', '⛔ LIMIT REACHED', p.name,
         `Already entered <b>${esc(cat)}</b> ${r.count} of ${r.max} times.<br>${who}<br><small>${(p.history || []).map(esc).join('<br>')}</small>`);
@@ -302,6 +327,73 @@ async function check(code, cat) {
     beep(200, [400]);
   }
 }
+
+/* ---------- local decision (same rules as the server) ---------- */
+async function sha16(text) {
+  const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return [...b].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
+}
+const key = (email, cat) => email + '|' + cat.toLowerCase();
+function pendingFor(email, cat) { return QUEUE.filter(q => q.email === email && q.category.toLowerCase() === cat.toLowerCase()).length; }
+function serverCount(email, cat) { const r = rows.find(x => x.email === email && x.category.toLowerCase() === cat.toLowerCase()); return r ? r.scans : 0; }
+function setLocalCount(email, cat, n) { rows.forEach(x => { if (x.email === email && x.category.toLowerCase() === cat.toLowerCase()) x.scans = Math.max(x.scans, n); }); }
+async function decideLocally(code, cat) {
+  if (!PM.size || !window.crypto || !crypto.subtle) return null;
+  let email = null;
+  if (/^Q[0-9a-f]{32}$/i.test(code)) email = PM.get(await sha16(code)) || null;
+  else if (code.includes('@')) email = code.trim().toLowerCase();
+  else email = BYID.get(code.trim().toUpperCase()) || null;
+  if (!email) return null;
+  const regs = rows.filter(r => r.email === email);
+  if (!regs.length) return null;
+  const inCat = regs.filter(r => r.category.toLowerCase() === cat.toLowerCase());
+  const person = { email, passId: regs[0].passId, name: regs[0].name, department: regs[0].department,
+                   categories: [...new Set(regs.map(r => r.category))], events: inCat.map(r => r.event) };
+  if (!inCat.length) return { status: 'not_registered', person };
+  const n = serverCount(email, cat) + pendingFor(email, cat);
+  person.history = inCat[0].checkedInBy ? inCat[0].checkedInBy.split(', ') : [];
+  if (n >= MAX) return { status: 'limit', person, count: n, max: MAX };
+  return { status: 'admitted', person, count: n + 1, max: MAX };
+}
+
+/* ---------- background sync (survives refresh and lost internet) ---------- */
+function saveQueue() { try { localStorage.setItem('festQueue', JSON.stringify(QUEUE)); } catch (_) {} showSync(); }
+async function enqueue(code, cat) {
+  const local = await decideLocally(code, cat);   // remember whose scan it is, for the local count
+  QUEUE.push({ code, category: cat, venue: VENUE, gate: GATE, at: Date.now(), email: local ? local.person.email : '', passId: local ? local.person.passId : '', name: local ? local.person.name : '' });
+  saveQueue(); flushQueue();
+}
+function showSync(offline) {
+  const el = $('sync');
+  if (offline) { el.className = 'sync off'; el.textContent = '⚠ offline · ' + QUEUE.length + ' scan(s) saved, will sync'; return; }
+  el.className = 'sync' + (QUEUE.length ? ' wait' : '');
+  el.textContent = QUEUE.length ? '⏳ syncing ' + QUEUE.length + '…' : '✓ all scans synced';
+}
+async function flushQueue() {
+  if (sending || !QUEUE.length || !PIN) return;
+  sending = true;
+  try {
+    while (QUEUE.length) {
+      const q = QUEUE[0];
+      let r;
+      try { r = await api({ action: 'checkin', pin: PIN, code: q.code, gate: q.gate, category: q.category, venue: q.venue, at: q.at }); }
+      catch (e) {
+        if (/PIN|category/i.test(e.message)) { QUEUE.shift(); saveQueue(); toast('⚠ A saved scan was rejected: ' + e.message); continue; }
+        showSync(true); setTimeout(flushQueue, 5000); return;   // no internet: keep it, retry in 5 s
+      }
+      QUEUE.shift(); saveQueue();
+      if (r.status === 'admitted') { if (r.person && r.person.email) setLocalCount(r.person.email, q.category, r.count); }
+      else toast('⚠ ' + (q.name || q.passId || 'A pass') + ': the server says ' +
+                 (r.status === 'limit' ? 'its ' + q.category + ' entry limit was already used (another gate scanned it).' : r.status.replace('_', ' ') + '.'));
+    }
+    renderStats(); loadList();
+  } finally { sending = false; }
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 7000); beep(330, [200, 100, 200]); }
+window.addEventListener('online', flushQueue);
+setInterval(flushQueue, 15000);
+
 function show(cls, big, name, infoHtml) {
   const o = $('overlay');
   o.className = cls; o.style.display = 'flex';
@@ -315,7 +407,7 @@ function dismiss() {
   clearTimeout(autoTimer);
   $('overlay').style.display = 'none';
   busy = false;
-  loadList();
+  renderStats();
   if ($('dashTab').style.display !== 'block') { try { scanner && scanning && scanner.resume(); } catch (_) {} }
 }
 $('overlay').onclick = dismiss;
@@ -335,8 +427,11 @@ function beep(freq, vib) {
 async function loadList() { try { applyList(await api({ action: 'list', pin: PIN })); } catch (_) {} }
 function applyList(res) {
   rows = res.rows || []; MAX = res.maxScans || 3;
+  PM = new Map(res.pm || []);                                   // QR fingerprint -> email (for instant scanning)
+  BYID = new Map(rows.filter(r => r.passId).map(r => [r.passId.toUpperCase(), r.email]));
+  showSync();
   // warn if the Google script is an older version than this page expects
-  const old = !(res.version >= 4);
+  const old = !(res.version >= 6);
   $('verWarn').hidden = !old;
   $('verWarn').innerHTML = '⚠️ The Google Apps Script is an <b>old version</b>. In Apps Script: Deploy → Manage deployments → ✏️ → Version: <b>New version</b> → Deploy.';
   if (old && !window._warned) { window._warned = true; alert('Warning: the Google Apps Script running now is an OLD version.\n\nIn Apps Script: Deploy → Manage deployments → ✏️ → Version: New version → Deploy.'); }
@@ -349,7 +444,7 @@ function applyList(res) {
 function renderStats() {
   const inCat = rows.filter(r => r.category === CAT);
   const people = new Map();
-  inCat.forEach(r => people.set(r.email, r.scans));
+  inCat.forEach(r => people.set(r.email, r.scans + pendingFor(r.email, r.category)));
   const total = people.size, done = [...people.values()].filter(n => n > 0).length;
   $('sReg').textContent = total; $('sIn').textContent = done; $('sLeft').textContent = total - done;
 }
@@ -376,11 +471,11 @@ function renderAll() {
   const shown = list.slice(0, 300);
   $('rows').innerHTML = shown.map(r => `
     <tr>
-      <td>${esc(r.sr)}<br><small style="color:var(--muted)">${esc(r.passId)}</small></td>
+      <td><b>${esc(r.ticket || r.passId)}</b></td>
       <td>${esc(r.name)}<br><small style="color:var(--muted)">${esc(r.department)}</small></td>
       <td>${esc(r.phone)}<br><small style="color:var(--muted)">${esc(r.email)}</small></td>
       <td>${esc(r.event)}<br><small style="color:var(--muted)">${esc(r.category)}</small></td>
-      <td><span class="pill ${r.scans ? 'in' : 'out'}">${r.scans} / ${MAX}</span></td>
+      <td><span class="pill ${(r.scans + pendingFor(r.email, r.category)) ? 'in' : 'out'}">${r.scans + pendingFor(r.email, r.category)} / ${MAX}</span>${pendingFor(r.email, r.category) ? ' <small title="waiting to sync">⏳</small>' : ''}</td>
       <td class="by">${esc(r.checkedInBy) || '—'}</td>
       <td class="by">${esc(r.venue) || '—'}</td>
       <td>${r.scans < MAX ? `<button class="small" onclick="manualIn('${esc(r.email)}','${esc(r.category)}')">Check in</button>` : ''}
@@ -404,8 +499,8 @@ async function resendPass(email) {
 }
 
 function exportCsv() {
-  const head = ['Sr No.', 'Pass ID', 'Full Name', 'Department Code', 'Email', 'Phone', 'Category', 'Event', 'Registered On', 'Entries', 'Checked in by', 'Venue'];
-  const lines = [head].concat(rows.map(r => [r.sr, r.passId, r.name, r.department, r.email, r.phone, r.category, r.event, r.registeredOn, r.scans, r.checkedInBy, r.venue]))
+  const head = ['Ticket Code', 'Full Name', 'Department Code', 'Email', 'Phone', 'Category', 'Event', 'Registered On', 'Entries', 'Checked in by', 'Venue'];
+  const lines = [head].concat(rows.map(r => [r.ticket || r.passId, r.name, r.department, r.email, r.phone, r.category, r.event, r.registeredOn, r.scans, r.checkedInBy, r.venue]))
     .map(a => a.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(','));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
